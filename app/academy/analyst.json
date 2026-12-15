@@ -1,0 +1,723 @@
+{
+  "modules": [
+    {
+      "title": "Make messy sheets useful",
+      "lessons": [
+        {
+          "title": "Choose the right number",
+          "minutes": 15,
+          "skills": [
+            "KPIs",
+            "Business analysis",
+            "Excel"
+          ],
+          "why": "The campus canteen sold more lunches, yet the queue felt slower. Would an extra person at the counter help?",
+          "explain": [
+            "Start with a decision. Ask the manager what action they can take and what improvement would justify the cost. A key performance indicator, or KPI, measures a specific goal. Sales alone cannot tell you how long students waited.",
+            "Write down the grain, meaning what one row represents. For this question, use one row per order. A lunch with four items still counts as one wait. Define “on time” as pickup within ten minutes of payment, including exactly ten.",
+            "Agree on a time window and who counts. Use completed weekday lunch orders with both timestamps. Report cancelled orders and missing timestamps separately so a faster number cannot hide disappointed customers."
+          ],
+          "example": {
+            "code": "Monday      18 on time out of 20 measured\nTuesday     40 on time out of 80 measured\nTwo-day rate = (18 + 40) / (20 + 80)",
+            "output": "58% on time across 100 measured orders",
+            "note": "Monday reached 90% and Tuesday reached 50%. Averaging these gives 70%, which gives quiet Monday just as much influence as busy Tuesday. Pooling the counts gives each measured order equal weight."
+          },
+          "pitfall": "If the kitchen clock runs five minutes ahead of the till, every wait looks longer. Check a few orders against a stopwatch.",
+          "task": "Wednesday had 9 timely pickups out of 10 measured. Thursday had 21 out of 30. Another 4 completed orders lacked pickup times. Report the combined rate and measurement coverage.",
+          "hint": "The denominator for coverage includes orders missing a time.",
+          "solution": "Timely pickups = (9 + 21) / 40 = 75%\nCoverage = 40 / 44 ≈ 90.9%\nWe cannot judge the four unmeasured waits.",
+          "quiz": {
+            "question": "A customer ordered three dishes in one checkout. How many observations belong in the wait-time KPI?",
+            "options": [
+              "Three",
+              "One",
+              "Four"
+            ],
+            "answer": 1,
+            "why": "One checkout has one pickup wait. Counting dishes would give larger lunches extra influence."
+          },
+          "interview": {
+            "q": "How do you handle a vague request for a dashboard?",
+            "a": "I ask which decision it should support, agree on a definition and denominator, and calculate a small sample with the manager before building charts."
+          },
+          "resource": {
+            "title": "GOV.UK · Measure service success",
+            "url": "https://www.gov.uk/service-manual/measuring-success/measuring-the-success-of-your-service"
+          }
+        },
+        {
+          "title": "Audit a messy export",
+          "minutes": 20,
+          "skills": [
+            "Data cleaning",
+            "Data quality",
+            "Excel"
+          ],
+          "why": "The same canteen bill arrives twice after the Wi-Fi reconnects. Your spreadsheet just sold a second biryani to nobody.",
+          "explain": [
+            "Keep the raw export unchanged. Make a working copy and record the original row count and total. Ask which field uniquely identifies a transaction. A customer can buy two teas, so their name and the price are weak identifiers.",
+            "Check for duplicate IDs, blank fields and impossible values. Trim spaces and standardise case before grouping a status. Store IDs as text to preserve leading zeros. If two rows share an ID but disagree on amount, set them aside for review.",
+            "In a sheet, click an empty cell and start a formula with =. A2 means column A, row 2. A2:A5 covers four cells. Dollar signs lock references as you copy a formula down."
+          ],
+          "example": {
+            "code": "ID      Status       Rupees\n001     \" paid \"     80\n001     \" paid \"     80\n002     \"PAID\"       60\n003     \"paid\"       [blank]\n\nD2 =LOWER(TRIM(B2))\nE2 =COUNTIF($A$2:$A$5,A2)\nF2 =ISBLANK(C2)",
+            "output": "D2 → paid    E2 → 2    F2 → FALSE\nD5 → paid    E5 → 1    F5 → TRUE",
+            "note": "The quotes show invisible spaces. Enter the text without quotes and leave C5 empty. Fill D2 through F2 down to row 5. Both copies of 001 get flagged."
+          },
+          "pitfall": "A missing amount is unknown. Filling it with zero silently treats a sale as free.",
+          "task": "The cashier confirms 001 was replayed. Keep one copy. What are the known paid total, unique order count and unresolved issue?",
+          "hint": "Count 003 once even though its amount is missing.",
+          "solution": "₹140 across two known amounts. Three unique paid orders remain. Request the amount for 003 before claiming a final total.",
+          "quiz": {
+            "question": "Two rows share an ID. One says pending, the other says paid. What should happen first?",
+            "options": [
+              "Average the amounts",
+              "Delete the second row",
+              "Check whether these are status updates"
+            ],
+            "answer": 2,
+            "why": "A history of changes can contain legitimate repeated IDs. Find the rule for choosing the latest valid record."
+          },
+          "interview": {
+            "q": "How do you prove your cleaning worked?",
+            "a": "I reconcile row counts and amounts, document each exclusion, and keep unresolved rows visible for follow-up."
+          },
+          "resource": {
+            "title": "GOV.UK · Data quality dimensions",
+            "url": "https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework"
+          }
+        },
+        {
+          "title": "Build a revenue formula",
+          "minutes": 20,
+          "skills": [
+            "Excel",
+            "Google Sheets",
+            "SUMIF"
+          ],
+          "why": "The college fest team promised 10% of paid sales to the student club. Which bills belong in the transfer?",
+          "explain": [
+            "Open a blank sheet. Put the headers in row 1, then type the three orders below into columns A to C. Put 10% in F1. Prices are per cup. Calculate the value of a whole order before adding sales.",
+            "In D2 multiply quantity by price. Copy the formula down so B2 becomes B3 and C2 becomes C3. In E2 use IF to assign a share only when the bill is paid. Keep the rate fixed with $F$1.",
+            "SUMIF checks one range against a condition and adds the corresponding cells from another range. Use it to cross-check the amount independently. For multiple conditions, SUMIFS takes the column to total first."
+          ],
+          "example": {
+            "code": "Status     Qty    Price   Value      Share\npaid       2      50\ncancelled  1      80\npaid       3      20\n\nD2 =B2*C2\nE2 =IF(A2=\"paid\",D2*$F$1,0)\nD5 =SUMIF(A2:A4,\"paid\",D2:D4)\nE5 =SUM(E2:E4)",
+            "output": "D2:D4 → 100, 80, 60\nE2:E4 → 10, 0, 6\nPaid sales ₹160    Club share ₹16",
+            "note": "The cancelled order keeps its original value for auditing. It contributes zero to the transfer. Multiplying ₹160 by 10% confirms the result."
+          },
+          "pitfall": "Typing 10 instead of 10% multiplies sales by ten. Inspect the rate before sending a report.",
+          "task": "Change the rate to 15%. Include only paid orders worth at least ₹80. Write a single formula for the combined share.",
+          "hint": "Use the status range and the value range as two tests in SUMIFS.",
+          "solution": "=SUMIFS(D2:D4,A2:A4,\"paid\",D2:D4,\">=80\")*$F$1\nOnly ₹100 qualifies, giving ₹15.",
+          "quiz": {
+            "question": "Which reference still points to cell F1 after copying in any direction?",
+            "options": [
+              "$F$1",
+              "F$1",
+              "F1"
+            ],
+            "answer": 0,
+            "why": "Both coordinates need a lock. F$1 fixes only the row."
+          },
+          "interview": {
+            "q": "How would you make a changing commission rate easy to audit?",
+            "a": "I would label a single input cell, reference it consistently and compare a manual sample with the formula."
+          },
+          "resource": {
+            "title": "Google Sheets · SUMIF",
+            "url": "https://support.google.com/docs/answer/3093583?hl=en"
+          }
+        },
+        {
+          "title": "Investigate with a pivot table",
+          "minutes": 20,
+          "skills": [
+            "Excel",
+            "Pivot tables",
+            "Google Sheets"
+          ],
+          "why": "Two stalls each made ₹600. One served twice as many orders. Which stall might need another cashier?",
+          "explain": [
+            "A pivot table groups detailed rows into a summary. Start with a single header row and one paid order per row. Avoid merged headings and subtotal rows. They confuse the tool and can double your total.",
+            "In Google Sheets select A1:C7 and choose Insert → Pivot table → New sheet. In Excel use Insert → PivotTable. Add Stall under Rows, Shift under Columns and Rupees under Values. Choose SUM.",
+            "Add Rupees to Values again and choose COUNT. This counts numeric amounts, so first confirm that every bill has a number. Divide each stall’s total by its order count to find the average bill."
+          ],
+          "example": {
+            "code": "Stall    Shift    Rupees\nEast     Lunch    200\nEast     Dinner   400\nWest     Lunch    100\nWest     Lunch    150\nWest     Lunch    150\nWest     Dinner   200",
+            "output": "Stall    Lunch    Dinner    Total    Orders\nEast       200       400      600         2\nWest       400       200      600         4\nTotal      600       600     1200         6",
+            "note": "West handled three lunches and East handled one. The average bill across shifts was ₹150 at West and ₹300 at East. West is worth observing at lunch before changing staffing."
+          },
+          "pitfall": "A count of six tells you little if the input has one row per dish. Check the grain before calling it six orders.",
+          "task": "Add a ₹300 East lunch order. Predict the new East average and lunch total across stalls. Extend the source range and refresh the pivot.",
+          "hint": "East will have three orders across both shifts.",
+          "solution": "East average = (600 + 300) / 3 = ₹300\nLunch sales = 600 + 300 = ₹900",
+          "quiz": {
+            "question": "The pivot shows a count of 6 where you expected ₹1,200. What should you inspect?",
+            "options": [
+              "The sheet colour",
+              "The order of the stall names",
+              "The aggregation and whether prices are numeric"
+            ],
+            "answer": 2,
+            "why": "A count reports how many cells qualify. SUM adds their numeric values. Imported currency symbols may turn prices into text."
+          },
+          "interview": {
+            "q": "What would you check before recommending another cashier?",
+            "a": "I would compare order timestamps, waiting times and staffing across similar lunches. Revenue alone cannot establish a queue problem."
+          },
+          "resource": {
+            "title": "Google Sheets · Build and inspect pivots",
+            "url": "https://support.google.com/docs/answer/1272900?hl=en"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Query the canteen with SQL",
+      "lessons": [
+        {
+          "title": "From rows to groups",
+          "minutes": 25,
+          "skills": [
+            "SQL",
+            "GROUP BY",
+            "HAVING"
+          ],
+          "why": "The club wants to reward stalls with at least two paid orders. A cancelled order could put the wrong stall on stage.",
+          "explain": [
+            "SQL lets you ask questions of a table. In the example, WITH and VALUES create a small temporary input for one query. Try the entire example in SQLite or PostgreSQL. The words in single quotes represent text.",
+            "FROM names the source. WHERE removes rows before any totals are calculated. GROUP BY puts rows with the same stall together. SELECT chooses what to show. AS gives a calculation a readable name.",
+            "COUNT(*) counts rows and SUM adds amounts. HAVING filters whole groups after those calculations. ORDER BY sorts the final result. DESC places larger values first."
+          ],
+          "example": {
+            "code": "WITH orders(stall, status, amount) AS (\n  VALUES ('East','paid',80), ('East','paid',100),\n         ('West','paid',200), ('West','cancelled',40)\n)\nSELECT stall, COUNT(*) AS bills, SUM(amount) AS sales\nFROM orders\nWHERE status = 'paid'\nGROUP BY stall\nHAVING COUNT(*) >= 2\nORDER BY sales DESC",
+            "output": "stall    bills    sales\nEast         2      180",
+            "note": "West has the highest single payment, but its cancelled bill disappears before counting. Only East meets the two-bill rule."
+          },
+          "pitfall": "COUNT(amount) ignores missing amounts. COUNT(*) still counts those rows. Compare both when auditing a payment export.",
+          "task": "Keep the same four rows and paid filter. Show stalls whose total paid sales reach ₹190, regardless of bill count. Predict the result.",
+          "hint": "Replace the condition on a group count with a condition on a group sum.",
+          "solution": "HAVING SUM(amount) >= 190\nWest    1    200",
+          "quiz": {
+            "question": "How would you keep individual paid orders worth ₹90 or more before grouping?",
+            "options": [
+              "WHERE status = 'paid' AND amount >= 90",
+              "HAVING SUM(amount) >= 90",
+              "ORDER BY amount"
+            ],
+            "answer": 0,
+            "why": "WHERE selects individual orders. A total can exceed ₹90 even when every individual bill is smaller."
+          },
+          "interview": {
+            "q": "How do WHERE and HAVING differ?",
+            "a": "WHERE decides which orders enter the calculation. HAVING decides which calculated groups appear in the result."
+          },
+          "resource": {
+            "title": "PostgreSQL · Aggregate functions",
+            "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+          }
+        },
+        {
+          "title": "Find the join that doubled sales",
+          "minutes": 25,
+          "skills": [
+            "SQL",
+            "LEFT JOIN",
+            "Data validation"
+          ],
+          "why": "You joined two tables and sales jumped from ₹160 to ₹260. Nobody ordered an extra lunch. Where did ₹100 come from?",
+          "explain": [
+            "A join pairs rows using a shared key. Here orders stores one row per bill. Items stores one row per dish. A LEFT JOIN keeps every order, even if the kitchen has no matching dish record.",
+            "For each row on the left, SQL returns every matching row from the right. Order 1 appears twice because it has tea and dosa. Its original ₹100 now appears twice as well.",
+            "To preserve one row per bill, group the dishes by order ID first. The inner query returns at most one row per ID. COALESCE replaces a missing match with zero recorded dishes."
+          ],
+          "example": {
+            "code": "WITH orders(id, amount) AS (\n  VALUES (1,100), (2,60)\n), items(id, dish) AS (\n  VALUES (1,'tea'), (1,'dosa')\n)\nSELECT o.id, o.amount, COALESCE(i.dishes,0) AS dishes\nFROM orders AS o\nLEFT JOIN (\n  SELECT id, COUNT(*) AS dishes\n  FROM items GROUP BY id\n) AS i ON o.id = i.id\nORDER BY o.id",
+            "output": "id   amount   dishes\n1       100        2\n2        60        0",
+            "note": "The amounts now sum to ₹160. Zero recorded dishes on order 2 is a data-quality clue. Ask the kitchen whether a record is missing."
+          },
+          "pitfall": "SUM(DISTINCT amount) would merge two unrelated ₹100 orders. Keep IDs distinct instead.",
+          "task": "Bills A and B both cost ₹50. A has three dishes and B has two. What does an ungrouped join produce? Compare the direct sum, the distinct-amount sum and the correct total.",
+          "hint": "Write out one copy of each bill amount per dish.",
+          "solution": "Five rows of ₹50 give ₹250. Distinct amounts give ₹50. Two unique bills give the correct ₹100.",
+          "quiz": {
+            "question": "Which join keeps only orders that have a matching dish?",
+            "options": [
+              "LEFT JOIN",
+              "INNER JOIN",
+              "CROSS JOIN"
+            ],
+            "answer": 1,
+            "why": "An inner join requires a match. Multiple dishes can still repeat an order."
+          },
+          "interview": {
+            "q": "What do you inspect when a merge triples row count?",
+            "a": "I count rows per key on each side, inspect repeated IDs and confirm the intended grain. Then I reconcile unique bills and revenue before and after."
+          },
+          "resource": {
+            "title": "PostgreSQL · Joins between tables",
+            "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+          }
+        },
+        {
+          "title": "Build a reliable rate with CTEs",
+          "minutes": 25,
+          "skills": [
+            "SQL",
+            "CTEs",
+            "CASE",
+            "KPIs"
+          ],
+          "why": "The manager asks for cancellation rates by stall. One stall has an open order. Should that order count yet?",
+          "explain": [
+            "Define the rate before coding. This report counts cancelled orders divided by all resolved orders. Paid and cancelled are resolved. Pending orders stay out until their outcome is known.",
+            "A common table expression, or CTE, gives a query a name inside a WITH statement. Use one stage to make totals, then another query to calculate rates. You can inspect the intermediate result by selecting from that stage.",
+            "CASE returns 1 when a condition holds and 0 otherwise. Adding those flags counts qualifying orders. Multiplying by 100.0 keeps fractional percentages. NULLIF turns a zero denominator into a missing value."
+          ],
+          "example": {
+            "code": "WITH orders(stall, status) AS (\n  VALUES ('East','paid'), ('East','paid'),\n         ('East','cancelled'), ('West','pending')\n), totals AS (\n  SELECT stall,\n    SUM(CASE WHEN status = 'cancelled'\n        THEN 1 ELSE 0 END) AS lost,\n    SUM(CASE WHEN status IN ('paid','cancelled')\n        THEN 1 ELSE 0 END) AS resolved\n  FROM orders\n  GROUP BY stall\n)\nSELECT stall, lost, resolved,\n  ROUND(100.0 * lost / NULLIF(resolved,0),1) AS pct\nFROM totals\nORDER BY stall",
+            "output": "stall    lost    resolved    pct\nEast        1           3    33.3\nWest        0           0    NULL",
+            "note": "East lost one out of three resolved orders. West has no resolved orders. A blank percentage signals that we still need evidence."
+          },
+          "pitfall": "If you replace an undefined rate with 0%, an untested stall may look perfect.",
+          "task": "West resolves its pending order as paid. East receives one more cancelled order. Find each rate and the combined rate.",
+          "hint": "For the overall result, add the two numerators and two denominators separately.",
+          "solution": "East = 2 / 4 = 50%\nWest = 0 / 1 = 0%\nCombined = 2 / 5 = 40%",
+          "quiz": {
+            "question": "What should a stall with only pending orders display?",
+            "options": [
+              "100% cancelled",
+              "0% cancelled",
+              "No resolved orders"
+            ],
+            "answer": 2,
+            "why": "The agreed denominator is zero. No cancellation rate exists for that stall yet."
+          },
+          "interview": {
+            "q": "Why split a query into CTEs?",
+            "a": "I can inspect each step and confirm which orders count before calculating a rate. A clear name makes review easier."
+          },
+          "resource": {
+            "title": "PostgreSQL · WITH queries",
+            "url": "https://www.postgresql.org/docs/current/queries-with.html"
+          }
+        },
+        {
+          "title": "Track change with windows",
+          "minutes": 30,
+          "skills": [
+            "SQL",
+            "Window functions",
+            "LAG",
+            "Running totals"
+          ],
+          "why": "A stall sells ₹40 less than at the previous lunch. Is the stall falling behind its own pace or someone else’s?",
+          "explain": [
+            "A window function calculates across related rows while keeping the original rows visible. Start with one row per stall per day. If you have individual bills, first sum them by stall and date.",
+            "PARTITION BY starts a separate calculation for each stall. ORDER BY inside the window defines the sequence. LAG reads the previous row in that sequence. The first day has no previous value.",
+            "For cumulative sales, use SUM with a frame from the first row to the current row. The final ORDER BY controls how you see the result. It serves a different purpose from the ordering inside OVER."
+          ],
+          "example": {
+            "code": "WITH daily(stall, day_no, sales) AS (\n  VALUES ('East',1,100), ('East',2,60),\n         ('West',1,80), ('West',3,120)\n)\nSELECT stall, day_no, sales,\n  sales - LAG(sales) OVER (\n    PARTITION BY stall ORDER BY day_no\n  ) AS change,\n  SUM(sales) OVER (\n    PARTITION BY stall ORDER BY day_no\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS running\nFROM daily\nORDER BY stall, day_no",
+            "output": "stall    day_no   sales   change   running\nEast          1     100     NULL       100\nEast          2      60      -40       160\nWest          1      80     NULL        80\nWest          3     120       40       200",
+            "note": "West day 3 compares with day 1. The observed increase is ₹40 across a two-day gap."
+          },
+          "pitfall": "LAG uses the previous available row. To compare calendar days, build a date grid and investigate missing dates before filling any gaps.",
+          "task": "Add West day 2 with sales of ₹90. Predict the revised day 3 change and cumulative amount.",
+          "hint": "The previous recorded West sale is now ₹90.",
+          "solution": "Day 3 change = 120 − 90 = ₹30\nRunning total = 80 + 90 + 120 = ₹290",
+          "quiz": {
+            "question": "Which clause stops the first West day from looking back at East sales?",
+            "options": [
+              "PARTITION BY stall",
+              "ORDER BY day_no",
+              "ROWS BETWEEN"
+            ],
+            "answer": 0,
+            "why": "A partition defines which rows belong together. Ordering alone can mix stalls."
+          },
+          "interview": {
+            "q": "When would you prefer a window function over GROUP BY?",
+            "a": "I use a window when each day must stay visible alongside its running total. Grouping by stall alone would collapse those days into a single total."
+          },
+          "resource": {
+            "title": "PostgreSQL · Window functions",
+            "url": "https://www.postgresql.org/docs/current/tutorial-window.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Automate analysis in Python",
+      "lessons": [
+        {
+          "title": "Read a CSV without losing IDs",
+          "minutes": 25,
+          "skills": [
+            "Python",
+            "pandas",
+            "CSV"
+          ],
+          "why": "Your spreadsheet quietly changed order 007 into 7. A payment system expecting three characters now misses that bill.",
+          "explain": [
+            "In a Python notebook with pandas installed, run the whole example in one cell. Python executes statements from top to bottom. The equals sign assigns a value to a name. Import loads a library, and pd gives pandas a short nickname.",
+            "A CSV is a text table with comma-separated fields. StringIO lets us pretend the text below is a file, so you can try this without downloading anything. For a real file in your working folder, replace StringIO(raw) with \"orders.csv\".",
+            "A DataFrame holds a table. df.shape reports row and column counts. Square brackets choose a column by name. The dot accesses a property or method, and parentheses run a method. Use df.head() to preview rows and df.info() to inspect types."
+          ],
+          "example": {
+            "code": "from io import StringIO\nimport pandas as pd\n\nraw = \"\"\"id,stall,amount\n007,East,80\n008,West,60\n009,East,\n\"\"\"\ndf = pd.read_csv(StringIO(raw), dtype={\"id\": \"string\"})\nprint(df.shape)\nprint(df[\"id\"].tolist())\nprint(int(df[\"amount\"].isna().sum()))",
+            "output": "(3, 3)\n['007', '008', '009']\n1",
+            "note": "The header supplies column names. Three lines remain as data. isna() creates a True flag for each missing amount, and sum() counts those flags."
+          },
+          "pitfall": "Assigning df = df[\"amount\"] replaces the table variable with a single column. Keep the original table and assign that column to a new name.",
+          "task": "Using the example table, list the IDs of orders with a missing amount. Return a Python list.",
+          "hint": "Pass a row condition and a column name into df.loc[rows, column].",
+          "solution": "print(df.loc[df[\"amount\"].isna(), \"id\"].tolist())\n['009']",
+          "quiz": {
+            "question": "Which expression previews the first two rows of the whole table?",
+            "options": [
+              "df[\"amount\"]",
+              "df.head(2)",
+              "df.shape"
+            ],
+            "answer": 1,
+            "why": "head(2) returns two rows. Selecting amount gives a single column, and shape gives the dimensions."
+          },
+          "interview": {
+            "q": "What checks come first after loading a CSV?",
+            "a": "I verify the path, row count, headers, data types, missing values and a few IDs against the original export."
+          },
+          "resource": {
+            "title": "pandas · Read and write tables",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html"
+          }
+        },
+        {
+          "title": "Clean and update selected rows",
+          "minutes": 25,
+          "skills": [
+            "Python",
+            "pandas",
+            "Data cleaning",
+            "Vectorization"
+          ],
+          "why": "The cashier types “ PAID ”, “Paid” and “paid”. A case-sensitive report sees three different statuses.",
+          "explain": [
+            "Use pandas string methods to clean a whole column at once. The first .str gives access to text operations. strip() removes spaces at both ends, and lower() makes the case consistent. Keep the raw status for comparison.",
+            "A mask is a row-by-row series of True and False values. Compare values using == or >=. Combine conditions with & for “both” and | for “either”. Wrap each comparison in parentheses.",
+            "To update the original table, supply the mask and target column together in one .loc assignment. To work independently on filtered rows, use df.loc[mask].copy(). A filtered table keeps its original row labels unless you reset them."
+          ],
+          "example": {
+            "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"status\": [\" PAID \", \"Cancelled\", \"Paid\"],\n    \"qty\": [2, 3, 1],\n    \"price\": [50, 20, 60]\n})\ndf[\"clean\"] = df[\"status\"].str.strip().str.lower()\ndf[\"gross\"] = df[\"qty\"] * df[\"price\"]\ndf[\"net\"] = 0\npaid = df[\"clean\"] == \"paid\"\ndf.loc[paid, \"net\"] = df.loc[paid, \"gross\"]\nprint(df[\"net\"].tolist())",
+            "output": "[100, 0, 60]",
+            "note": "Multiplication pairs quantities with prices in each row. Only rows 0 and 2 qualify for revenue, so the cancelled order stays at zero."
+          },
+          "pitfall": "Assigning through df[paid][\"net\"] can update a temporary object or fail. Use a single .loc assignment.",
+          "task": "From the same table, select paid orders with gross value at least ₹80. Print their original row labels.",
+          "hint": "Build a second condition and combine it with paid.",
+          "solution": "mask = paid & (df[\"gross\"] >= 80)\nprint(df.loc[mask].index.tolist())\n[0]",
+          "quiz": {
+            "question": "How can you double every price without a row-by-row function?",
+            "options": [
+              "df[\"price\"] = df[\"price\"] * 2",
+              "df[\"price\"] == 2",
+              "df = df[\"price\"] * 2"
+            ],
+            "answer": 0,
+            "why": "Multiplication works on the column directly. The assignment on the left controls which column changes."
+          },
+          "interview": {
+            "q": "When do you use pd.DataFrame instead of pd.read_csv?",
+            "a": "I use DataFrame for data already in memory, such as a dictionary of lists. I use read_csv to parse a CSV file or stream."
+          },
+          "resource": {
+            "title": "pandas · Select rows and columns",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/03_subset_data.html"
+          }
+        },
+        {
+          "title": "Merge tables with guardrails",
+          "minutes": 30,
+          "skills": [
+            "Python",
+            "pandas",
+            "Data validation",
+            "GroupBy"
+          ],
+          "why": "An analyst sends a report with a blank region. The missing label quietly drops an entire stall from the district total.",
+          "explain": [
+            "An order table often repeats stall IDs. A lookup table should contain one row per stall with its region. This is a many-to-one relationship. Check whether the key is missing on either side, then ask pandas to enforce uniqueness on the lookup side.",
+            "Use a left merge to keep every order. The indicator column records where each row came from. A left_only row means that the order has no corresponding entry in the lookup.",
+            "To summarise, group by the region and add the amounts in each group. Missing groups can disappear from a default groupby. Give unmatched rows a visible label and verify that the final total still equals the input total."
+          ],
+          "example": {
+            "code": "import pandas as pd\n\norders = pd.DataFrame({\"stall\": [\"E\",\"E\",\"W\"],\n                       \"amount\": [80,40,90]})\nlookup = pd.DataFrame({\"stall\": [\"E\"], \"region\": [\"City\"]})\nout = orders.merge(lookup, on=\"stall\", how=\"left\",\n                   validate=\"many_to_one\", indicator=True)\nprint(out.loc[out[\"_merge\"] == \"left_only\", \"stall\"].tolist())\nout[\"region\"] = out[\"region\"].fillna(\"Unknown\")\nreport = out.groupby(\"region\")[\"amount\"].sum()\nprint(report.to_dict())\nassert report.sum() == orders[\"amount\"].sum()",
+            "output": "['W']\n{'City': 120, 'Unknown': 90}",
+            "note": "The two E orders share one region. The W bill remains traceable. The assertion checks that all ₹210 still appear."
+          },
+          "pitfall": "pandas can match missing keys to each other. Investigate missing IDs before merging.",
+          "task": "Add a second E row to the lookup, this time labelled Town. What happens with validation enabled? What would the total become without it?",
+          "hint": "Both East bills would each match two region rows.",
+          "solution": "The merge raises a MergeError. Without validation, 2 × (80 + 40) + 90 = ₹330. Ask which mapping is valid before rerunning.",
+          "quiz": {
+            "question": "Which table must have unique stall keys for a many-to-one merge?",
+            "options": [
+              "Orders only",
+              "Both tables",
+              "The right-hand lookup"
+            ],
+            "answer": 2,
+            "why": "The left side may contain many purchases per stall. Every stall must resolve to at most one right-hand row."
+          },
+          "interview": {
+            "q": "How would you catch a broken lookup in a daily report?",
+            "a": "I check duplicate and missing keys, validate the merge, report unmatched IDs and reconcile totals after grouping."
+          },
+          "resource": {
+            "title": "pandas · Combine tables",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/08_combine_dataframes.html"
+          }
+        },
+        {
+          "title": "Explain a long queue with NumPy",
+          "minutes": 25,
+          "skills": [
+            "Python",
+            "NumPy",
+            "Statistics",
+            "Percentiles"
+          ],
+          "why": "Four friends get lunch quickly. One waits half an hour. Which single number tells their story?",
+          "explain": [
+            "The mean divides total waiting time by the number of orders. It helps estimate total demand on students’ time. One long delay can pull it above what most people experienced.",
+            "The median is the middle value after sorting. For an even number of observations, average the two central values. A percentile describes a position in that ordered list. The 90th percentile, or p90, highlights the slower end.",
+            "NumPy stores these numbers in an array. Its linear percentile method starts at position zero and uses (n − 1) × 0.90 for p90. A position between two observations takes a proportional step from the lower value to the higher one."
+          ],
+          "example": {
+            "code": "import numpy as np\n\nwait = np.array([4, 5, 6, 7, 30])\nprint(np.mean(wait))\nprint(np.median(wait))\nprint(round(np.percentile(wait, 90, method=\"linear\"), 1))\nprint((wait <= 10).mean())",
+            "output": "10.4\n6.0\n20.8\n0.8",
+            "note": "Position 3.6 lies 60% of the way from 7 to 30. That gives 7 + 0.6 × 23 = 20.8 minutes. Four of five waits met the ten-minute target."
+          },
+          "pitfall": "With only five observations, one unusual wait has a large effect. Check the timestamps and gather more lunches before making staffing decisions.",
+          "task": "Replace the 30-minute wait with 10. Calculate the new mean, median and share within ten minutes.",
+          "hint": "The middle position stays unchanged.",
+          "solution": "Mean = 32 / 5 = 6.4 minutes\nMedian = 6 minutes\nWithin ten minutes = 5 / 5 = 100%",
+          "quiz": {
+            "question": "An order waited 45 minutes because the printer broke. Should the analyst delete it?",
+            "options": [
+              "Yes, unusually long values are errors",
+              "Keep it and flag the cause",
+              "Replace it with the median"
+            ],
+            "answer": 1,
+            "why": "The delay genuinely affected a student. Preserve it and optionally compare results with and without the incident."
+          },
+          "interview": {
+            "q": "What would you show a manager worried about delays?",
+            "a": "I would pair the median with p90, the percentage missing target and the number measured. That exposes long waits as well as a typical lunch."
+          },
+          "resource": {
+            "title": "NumPy · Percentile methods",
+            "url": "https://numpy.org/doc/stable/reference/generated/numpy.percentile.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Test ideas and present decisions",
+      "lessons": [
+        {
+          "title": "Test a new checkout",
+          "minutes": 30,
+          "skills": [
+            "A/B testing",
+            "Statistics",
+            "Experiment design"
+          ],
+          "why": "The fest app adds a “Repeat last lunch” button. Paid checkouts rise. Could the difference simply be chance?",
+          "explain": [
+            "An A/B test compares a control, A, with a change, B. Randomly assign eligible students to one version and keep their assignment stable. Count each student once. Decide in advance how long to run, how many students you need and which result matters most.",
+            "Measure the fraction of assigned students who pay within 24 hours. Track refunds as a guardrail in case the new button causes accidental orders. Choose a difference large enough to matter before looking at the data.",
+            "For two large independent groups, the standard error estimates how much the difference can fluctuate. An approximate 95% interval extends 1.96 standard errors either side of the observed difference. This simple method needs enough successes and failures in both groups."
+          ],
+          "example": {
+            "code": "A = 100 / 500 = 0.20\nB = 120 / 500 = 0.24\nDifference = B − A = 0.04\nSE = √(0.20 × 0.80 / 500 + 0.24 × 0.76 / 500)\n   ≈ 0.0262\nInterval ≈ 0.04 ± 1.96 × 0.0262",
+            "output": "Absolute change   +4 percentage points\nRelative lift     +20%\n95% interval      about −1.1 to +9.1 percentage points",
+            "note": "The interval includes zero. The data are compatible with a small loss or a useful gain. Report that uncertainty before recommending rollout."
+          },
+          "pitfall": "Repeatedly checking for a winning result and stopping as soon as it appears can create false wins. Follow the planned stopping rule.",
+          "task": "Another test raises completion from 30% to 33%. State the absolute and relative changes. Can these two rates establish precision?",
+          "hint": "Divide the change by the original rate for relative lift.",
+          "solution": "+3 percentage points and 3 / 30 = 10% relative lift. Group sizes are needed to estimate uncertainty.",
+          "quiz": {
+            "question": "Only volunteers try the new design. What is the biggest concern?",
+            "options": [
+              "The button colour",
+              "The conversion formula",
+              "Volunteers may differ from other students"
+            ],
+            "answer": 2,
+            "why": "Students who volunteer might already use the app more often. Random assignment helps separate that difference from the design effect."
+          },
+          "interview": {
+            "q": "When would you delay a rollout despite higher conversions?",
+            "a": "I would check uncertainty, assignment quality and guardrails. A rise in accidental orders could outweigh a small gain."
+          },
+          "resource": {
+            "title": "GOV.UK · Plan an A/B test",
+            "url": "https://www.gov.uk/guidance/ab-testing-comparative-studies"
+          }
+        },
+        {
+          "title": "Tell the story in one chart",
+          "minutes": 25,
+          "skills": [
+            "Data visualization",
+            "Storytelling",
+            "Excel"
+          ],
+          "why": "A manager has 30 seconds between lunch shifts. What should they notice first in your report?",
+          "explain": [
+            "Start with a comparison. Use bars to compare stalls at the same time, a line to follow one measure over time, and a scatter plot to explore how two numeric measures move together. Write down the decision the chart should support.",
+            "In a sheet, enter just the stall names and their rates. Select them and choose Insert → Chart → Bar chart. Start bars at zero so length represents magnitude. Set the rate axis from 0% to 100%. Add data labels and keep sample counts visible in a nearby table.",
+            "Give the chart a title that states the main finding. Put the time window, target and denominator in a caption. Provide a short text summary so someone reading without the chart can reach the same conclusion."
+          ],
+          "example": {
+            "code": "Stall     On time    Measured    Rate\nEast           90         100     90%\nWest           30          50     60%\nNorth           4           5     80%\n\nTarget     85% within ten minutes\nWindow     Monday to Friday lunch",
+            "output": "West missed the lunch target by 25 percentage points.\n20 of 50 West orders took longer than ten minutes.\nObserve the West pickup queue next week.",
+            "note": "North reached 80% across five orders. One more on-time pickup among those five would change its rate by 20 percentage points."
+          },
+          "pitfall": "Starting a bar chart at 55% makes 60% appear tiny next to 90%. Keep a zero baseline and avoid relying on colour alone.",
+          "task": "South reports 34 timely orders out of 40. Add the bar and write a one-sentence caption comparing it with West.",
+          "hint": "Check each rate against the 85% target.",
+          "solution": "South met the target at 85% of 40 orders, while West reached 60% of 50 orders.",
+          "quiz": {
+            "question": "Which chart best shows weekly performance across a semester?",
+            "options": [
+              "A line with weeks in order",
+              "A pie slice for each week",
+              "Bars ordered from best to worst"
+            ],
+            "answer": 0,
+            "why": "Time order reveals changes and reversals. Sorting by rate hides when those changes occurred."
+          },
+          "interview": {
+            "q": "How would you make this report actionable?",
+            "a": "I would highlight the largest meaningful gap, show its sample size and identify a specific follow-up. I would label any proposed cause as a hypothesis."
+          },
+          "resource": {
+            "title": "Government Analysis Function · Charts",
+            "url": "https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/"
+          }
+        },
+        {
+          "title": "Model orders in Power BI",
+          "minutes": 35,
+          "skills": [
+            "Power BI",
+            "Power Query",
+            "Data modeling",
+            "Star schema"
+          ],
+          "why": "A stall changes its display name. The next report shows two separate businesses. A stable ID can prevent this.",
+          "explain": [
+            "A fact table stores events. Here one row in Orders is one order. A dimension table stores descriptions. Stalls has one row per stall ID. A central fact table connected to dimensions forms a star schema.",
+            "In Power BI Desktop, use Get data → Text/CSV → Transform Data for each table below. Alternatively, use Enter data. In Power Query set both stall IDs to Text and amounts to Whole Number. Trim spaces, inspect errors, then choose Close & Apply.",
+            "In Model view, link Stalls[stall_id] to Orders[stall_id]. Choose one-to-many with a single filter direction from Stalls to Orders. Create a table visual using Stalls[name] and the sum of Orders[amount]. You can also trace the relationship on paper."
+          ],
+          "example": {
+            "code": "Stalls\nstall_id,name\nE,East Court\nW,West Gate\n\nOrders\norder_id,stall_id,amount\nO1,E,80\nO2,E,40\nO3,W,90",
+            "output": "East Court    ₹120\nWest Gate      ₹90\nTotal         ₹210",
+            "note": "Selecting East Court filters the dimension to E. That filter travels to both E orders. Their amounts add to ₹120. Renaming East Court in the dimension leaves the order IDs intact."
+          },
+          "pitfall": "Two E entries in Stalls violate the unique side of the relationship. Resolve conflicting names before changing relationship settings.",
+          "task": "Add O4,X,50 to Orders with no matching stall. What is the new total, what could appear under a blank label and how would you repair it?",
+          "hint": "Compare distinct keys in the two tables.",
+          "solution": "Total ₹260. An unmatched ₹50 may appear under a blank member. Verify X with the source and correct the ID or add its missing dimension entry.",
+          "quiz": {
+            "question": "Where should a single current display name for each stall live?",
+            "options": [
+              "A separate column for each order",
+              "In the Stalls dimension",
+              "In the amount measure"
+            ],
+            "answer": 1,
+            "why": "A single row per stall gives every linked order a consistent label."
+          },
+          "interview": {
+            "q": "Why prefer a single filter direction here?",
+            "a": "I want stall selections to filter orders predictably. Extra directions can create confusing paths when other tables are added."
+          },
+          "resource": {
+            "title": "Microsoft Learn · Star schema",
+            "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+          }
+        },
+        {
+          "title": "Write measures that respect filters",
+          "minutes": 35,
+          "skills": [
+            "Power BI",
+            "DAX",
+            "Dashboards",
+            "Data storytelling"
+          ],
+          "why": "Every stall card looks correct, but the total cancellation rate is wrong. How do you make the total respond to filters?",
+          "explain": [
+            "DAX is the formula language used for Power BI measures. A measure calculates a result for the rows visible under current filters. This set of filters is called filter context. It changes when someone selects a stall, date or chart segment.",
+            "Create an Orders table with the rows below. Choose Modeling → New measure for each formula separately. COUNTROWS counts visible orders. CALCULATE changes the filters used for one expression. Here it restricts the count to cancelled orders.",
+            "DIVIDE handles an empty denominator by returning a blank. COALESCE turns an empty cancelled count into zero for a stall with paid orders. Format the rate as a percentage. Use stall as the rows of a matrix and the measures as values."
+          ],
+          "example": {
+            "code": "Orders\nstall,status\nEast,paid\nEast,paid\nEast,paid\nEast,cancelled\nWest,paid\n\nBills = COUNTROWS(Orders)\n\nCancelled =\nCOALESCE(\n  CALCULATE([Bills], Orders[status] = \"cancelled\"),\n  0\n)\n\nCancel rate = DIVIDE([Cancelled], [Bills])",
+            "output": "Stall    Bills    Cancelled    Cancel rate\nEast         4            1            25%\nWest         1            0             0%\nTotal        5            1            20%",
+            "note": "The total recalculates using all five visible bills. The unweighted average of 25% and 0% would give 12.5%, despite East accounting for four of the five bills."
+          },
+          "pitfall": "These formulas assume resolved orders and no status slicer. CALCULATE can replace a filter on status. Use date and stall slicers here, then explicitly define intended behaviour before adding status controls.",
+          "task": "Add a cancelled West order. Predict the new West rate and overall rate. What would happen if you selected only East?",
+          "hint": "Count visible cancellations and bills again after each selection.",
+          "solution": "West = 1 / 2 = 50%\nOverall = 2 / 6 ≈ 33.3%\nEast remains 1 / 4 = 25%",
+          "quiz": {
+            "question": "Which DAX function is useful when a denominator can be zero?",
+            "options": [
+              "COUNTROWS",
+              "SUM",
+              "DIVIDE"
+            ],
+            "answer": 2,
+            "why": "DIVIDE returns a blank by default when division would be undefined. That keeps an empty selection distinct from a measured zero."
+          },
+          "interview": {
+            "q": "How would you validate a dashboard before sharing it?",
+            "a": "I compare a small hand calculation with the total, test each slicer and empty selection, confirm refresh dates, and check that only the intended audience can view the underlying data."
+          },
+          "resource": {
+            "title": "Microsoft Learn · DAX DIVIDE",
+            "url": "https://learn.microsoft.com/en-us/dax/divide-function-dax"
+          }
+        }
+      ]
+    }
+  ],
+  "project": {
+    "title": "Which lunch queue needs help?",
+    "brief": "The campus canteen can trial one extra helper for a single shift next week. Use five days of fictional orders to recommend a stall and shift. The goal is pickup within ten minutes for at least 85% of measured paid orders. Deliver an audit, a one-page dashboard and a short decision memo. Use a spreadsheet or Python at no cost. A SQL query and a Power BI version are optional extensions.",
+    "steps": [
+      "Download the CSV. Keep the raw file and save a working copy. Each ID represents one order. E is East Court and W is West Gate. The till replayed one exact row. Trim spaces, standardise status and log every change.",
+      "Count paid sales in rupees. Cancelled orders have a listed price but earn no revenue. Exclude missing waits from the timing rate and report coverage separately. Keep the related paid revenue.",
+      "For each stall and shift, show paid orders, measured waits, timely pickups, the on-time rate and paid sales. Check the combined rate by pooling counts. Highlight the largest number of measured late pickups.",
+      "Make a labelled bar chart with counts and a target of 85%. Add a daily trend or table so readers can see whether one day drove the result. Reproduce one figure with a second method such as SQL or a pivot.",
+      "Write a 100-word decision memo. Give the evidence, a limitation and a plan to test the helper on comparable days. Include one measure to watch for harm elsewhere. Bundle the CSV, cleaning steps, dashboard and memo with a short README."
+    ],
+    "rubric": [
+      "The audit reconciles 31 exported rows to 30 unique orders and explains the duplicate.",
+      "Totals reconcile to 27 paid orders, ₹2,665 in paid sales and 26 measured waits. A wait of exactly ten minutes passes.",
+      "All four stall and shift combinations show counts next to percentages. The overall rate uses the total measured count.",
+      "The chart includes a labelled target, a clear time period and a text summary. A second calculation verifies at least one figure.",
+      "The memo identifies a trial backed by actual counts, explains uncertainty and gives a testable next step. Another student could reproduce the result from the README."
+    ],
+    "starter": "order_id,order_date,stall_id,shift,status,amount_inr,wait_min\nO001,2026-09-07,E,Lunch,paid,90,6\nO002,2026-09-07,W,Lunch,paid,110,15\nO003,2026-09-07,E,Lunch,paid,60,10\nO004,2026-09-07,W,Lunch,cancelled,80,\nO005,2026-09-07,W,Dinner,paid,120,6\nO006,2026-09-07,E,Dinner,paid,120,11\nO007,2026-09-08,E,Lunch,paid,80,7\nO008,2026-09-08,E,Lunch,cancelled,100,\nO009,2026-09-08,W,Lunch,PAID,150,12\nO010,2026-09-08,W,Lunch,paid,75,21\nO011,2026-09-08,E,Dinner,paid,100,9\nO012,2026-09-08,W,Dinner,paid,80,8\nO013,2026-09-09,E,Lunch,paid,110,6\nO014,2026-09-09,W,Lunch,paid,95,17\nO014,2026-09-09,W,Lunch,paid,95,17\nO015,2026-09-09,W,Lunch,paid,75,8\nO016,2026-09-09,E,Lunch,paid,90,\nO017,2026-09-09,E,Dinner,paid,125,9\nO018,2026-09-09,W,Dinner,paid,90,7\nO019,2026-09-10,E,Lunch,paid,80,15\nO020,2026-09-10,W,Lunch,paid,60,14\nO021,2026-09-10,E,Lunch,paid,105,5\nO022,2026-09-10,W,Lunch,\" paid \",120,19\nO023,2026-09-10,E,Dinner,paid,100,7\nO024,2026-09-10,W,Dinner,cancelled,65,\nO025,2026-09-11,E,Lunch,paid,150,7\nO026,2026-09-11,W,Lunch,paid,80,13\nO027,2026-09-11,E,Lunch,paid,75,8\nO028,2026-09-11,W,Lunch,paid,100,6\nO029,2026-09-11,E,Dinner,paid,125,8\nO030,2026-09-11,W,Dinner,paid,100,7\n",
+    "filename": "canteen-orders.csv"
+  }
+}

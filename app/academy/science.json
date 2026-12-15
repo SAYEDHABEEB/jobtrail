@@ -1,0 +1,735 @@
+{
+  "modules": [
+    {
+      "title": "From a question to a clean table",
+      "lessons": [
+        {
+          "title": "Teach Python a rule",
+          "minutes": 20,
+          "skills": [
+            "Python",
+            "Functions",
+            "Problem framing"
+          ],
+          "why": "By 10 am the canteen must decide how many extra lunches to cook. Yesterday 34 people booked and 40 arrived. What number would help the cook?",
+          "explain": [
+            "Start with a decision, a deadline and a unit. One row represents one lunch service. Our first measurement is extra meals needed beyond bookings. Later we will try to predict it.",
+            "Use Python 3 in a notebook or a file. A variable gives a value a name. A list holds several values in order. A function names a reusable rule. The indented lines under def run each time you call it. Return hands back the result.",
+            "The loop takes one pair of numbers at a time. For each pair, subtract bookings from arrivals. A negative shortage would be confusing, so max keeps the larger of zero and the difference."
+          ],
+          "example": {
+            "code": "def extra(booked, arrived):\n    gap = arrived - booked\n    return max(0, gap)\n\ndays = [(34, 40), (36, 32), (35, 35)]\nfor booked, arrived in days:\n    print(extra(booked, arrived))",
+            "output": "6\n0\n0",
+            "note": "Trace the second row with a pencil. The gap is −4. Four reservations went unused, so the rule returns zero extra meals."
+          },
+          "pitfall": "An arrival count is known after lunch. Use it to measure yesterday’s outcome. Keep it out of this morning’s inputs.",
+          "task": "Write a rule for unused reservations. Test it on (34, 40), (36, 32) and (35, 35).",
+          "hint": "Which number must be larger for a seat to go unused?",
+          "solution": "def unused(booked, arrived):\n    return max(0, booked - arrived)\n\nThe three outputs are 0, 4 and 0.",
+          "quiz": {
+            "question": "What does extra(0, 8) return on a walk-in day?",
+            "options": [
+              "0",
+              "8",
+              "−8"
+            ],
+            "answer": 1,
+            "why": "All eight arrivals are beyond the zero bookings. A subtraction works even when a percentage would involve division by zero."
+          },
+          "interview": {
+            "q": "How do you start a prediction project?",
+            "a": "I ask who acts, when they act and what a mistake costs. Then I define one observation, the outcome and the inputs available at decision time."
+          },
+          "resource": {
+            "title": "Python tutorial · Loops and functions",
+            "url": "https://docs.python.org/3/tutorial/controlflow.html"
+          }
+        },
+        {
+          "title": "Read a matrix like a bill",
+          "minutes": 22,
+          "skills": [
+            "NumPy",
+            "Python",
+            "Linear algebra",
+            "Vectors"
+          ],
+          "why": "Three clubs order tea and samosas for an event. Can one line calculate all three bills without copying the formula?",
+          "explain": [
+            "For the next examples, install the free packages once in a Python environment with python -m pip install numpy pandas scikit-learn. In a notebook cell you can use %pip instead of python -m pip.",
+            "A vector is an ordered list of numbers. A matrix is a rectangle of numbers. Our rows represent clubs. Column one counts teas and column two counts samosas. Prices use that same order. NumPy arrays let us calculate on the whole rectangle.",
+            "A dot product multiplies matching entries and adds the results. The @ operator applies this to each row against the price vector. Read shape as the sizes of the dimensions. A three-by-two matrix times a length-two vector gives three bills."
+          ],
+          "example": {
+            "code": "import numpy as np\norders = np.array([[2, 1], [0, 3], [4, 2]])\nprices = np.array([10, 15])\nprint(orders.shape)\nprint(orders @ prices)\nprint(orders.sum(axis=0))",
+            "output": "(3, 2)\n[35 45 70]\n[6 6]",
+            "note": "Club one pays 2 × ₹10 + 1 × ₹15 = ₹35. Summing down the rows counts six teas and six samosas across all clubs."
+          },
+          "pitfall": "Reversing the prices still gives valid shapes. Check one bill by hand to catch a silent column mix-up.",
+          "task": "Tea now costs ₹12. Samosas still cost ₹15. Compute all bills and the grand total.",
+          "hint": "Change the first price. Apply sum to the resulting vector.",
+          "solution": "bills = orders @ np.array([12, 15])\nprint(bills.tolist(), bills.sum())\n# [39, 45, 78] 162",
+          "quiz": {
+            "question": "An orders matrix has 50 rows and 4 products. What shape should a single price vector have?",
+            "options": [
+              "(4,)",
+              "(50,)",
+              "(4, 50)"
+            ],
+            "answer": 0,
+            "why": "Each row has four quantities. It needs four corresponding prices to produce one total."
+          },
+          "interview": {
+            "q": "Where does a dot product appear in machine learning?",
+            "a": "A linear model multiplies each input by its learned weight and adds the products. That is a dot product. It then adds an intercept."
+          },
+          "resource": {
+            "title": "NumPy · Absolute basics",
+            "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+          }
+        },
+        {
+          "title": "Join tables without multiplying rows",
+          "minutes": 25,
+          "skills": [
+            "pandas",
+            "Python",
+            "SQL",
+            "Data cleaning",
+            "Joins"
+          ],
+          "why": "A class trip has three ticket purchases. After adding department names the sheet shows five purchases. Did two students appear out of thin air?",
+          "explain": [
+            "A pandas DataFrame is a labelled table. Each sales row here is a purchase. The roster should have one row per student. Students may buy several tickets.",
+            "A left join keeps every purchase and looks for matches on the key id. If a key appears twice on both sides, its two purchases become four rows. The same multiplication happens in a SQL LEFT JOIN.",
+            "Ask pandas to check the many-to-one assumption with validate. Use an indicator to find keys that had no match. Missing department names need investigation. A missing label tells you nothing about whether the student bought a ticket."
+          ],
+          "example": {
+            "code": "import pandas as pd\nsales = pd.DataFrame({\"id\":[7,7,9], \"fee\":[40,60,50]})\nroster = pd.DataFrame({\"id\":[7,8], \"dept\":[\"CS\",\"IT\"]})\nout = sales.merge(roster, on=\"id\", how=\"left\",\n                  validate=\"many_to_one\", indicator=True)\nprint(len(out), out[\"fee\"].sum())\nprint(out.loc[out[\"_merge\"]==\"left_only\", \"id\"].tolist())",
+            "output": "3 150\n[9]",
+            "note": "Two purchases belong to student 7. Student 9 stays in the result despite missing from the roster. The revenue check is ₹150."
+          },
+          "pitfall": "Removing all repeated student IDs would erase a real purchase. Find the table whose key should be unique first.",
+          "task": "Imagine the roster now contains IDs [7, 7, 8]. Without validation, predict the row count and fee total for the same left join.",
+          "hint": "Each purchase by student 7 matches two roster entries. Student 9 still appears once.",
+          "solution": "Five rows. The total becomes 2 × 40 + 2 × 60 + 50 = ₹250. With validation the merge raises an error so you can resolve the conflicting records.",
+          "quiz": {
+            "question": "Which check finds repeated roster keys even when department values differ?",
+            "options": [
+              "roster.duplicated().any()",
+              "sales['fee'].mean()",
+              "roster['id'].duplicated().any()"
+            ],
+            "answer": 2,
+            "why": "Only the first check focuses on the join key. Full rows can differ while the key repeats."
+          },
+          "interview": {
+            "q": "How do you audit a join?",
+            "a": "I state the intended relationship, test uniqueness on the relevant side, inspect unmatched keys and reconcile both row counts and a business total."
+          },
+          "resource": {
+            "title": "pandas · Combine tables",
+            "url": "https://pandas.pydata.org/docs/getting_started/intro_tutorials/08_combine_dataframes.html"
+          }
+        },
+        {
+          "title": "Spot the wait hidden by an average",
+          "minutes": 20,
+          "skills": [
+            "EDA",
+            "pandas",
+            "Descriptive statistics",
+            "Data visualization"
+          ],
+          "why": "A canteen advertises a seven-minute wait. Four students remember waiting two minutes. One nearly missed a lab. Can both stories be true?",
+          "explain": [
+            "Explore training data before fitting a model. Check units, gaps and unusual values. Set aside test rows first so they cannot influence your choices.",
+            "The mean shares total waiting time equally. The median is the middle sorted value. One long delay can move the mean sharply while barely moving the median. Report both.",
+            "Sketch a dot for each observation above a minute scale. On larger samples, group times into equal-width bins for a histogram. Compare shifts or counters using the same bin boundaries so a different scale cannot disguise delays."
+          ],
+          "example": {
+            "code": "import pandas as pd\nwait = pd.Series([1, 2, 2, 3, 27, None])\nprint(wait.count(), wait.isna().sum())\nprint(wait.mean(), wait.median())\nprint(wait.value_counts().sort_index().to_dict())",
+            "output": "5 1\n7.0 2.0\n{1.0: 1, 2.0: 2, 3.0: 1, 27.0: 1}",
+            "note": "Five recorded waits total 35 minutes. The 27-minute visit lifts the mean to 7. The third sorted value is 2. pandas excludes the unknown wait here."
+          },
+          "pitfall": "A blank timer might mean a broken scanner. Replacing it with zero would claim immediate service. Check when timers fail.",
+          "task": "Replace 27 with a verified value of 7. Keep the unknown wait missing. Predict the new mean and median.",
+          "hint": "Sort the five recorded waits and add them.",
+          "solution": "1, 2, 2, 3, 7 sum to 15. The mean is 15 ÷ 5 = 3 minutes. The median remains 2 minutes.",
+          "quiz": {
+            "question": "Which display best answers how often waits exceed ten minutes, given access to each recorded wait?",
+            "options": [
+              "One bar for the mean",
+              "A count and share above ten, with missing count",
+              "A pie chart of counters"
+            ],
+            "answer": 1,
+            "why": "The threshold count answers the question directly. Reporting missingness shows how much of the queue went unobserved."
+          },
+          "interview": {
+            "q": "Would you remove a 27-minute wait?",
+            "a": "I would check units and logs first. A real queue breakdown is exactly what the team needs to see. I would report its frequency separately."
+          },
+          "resource": {
+            "title": "Seaborn · Visualizing distributions",
+            "url": "https://seaborn.pydata.org/tutorial/distributions.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Make decisions under uncertainty",
+      "lessons": [
+        {
+          "title": "Turn a probability around",
+          "minutes": 18,
+          "skills": [
+            "Probability",
+            "Statistics",
+            "Conditional probability"
+          ],
+          "why": "Half of late buses arrived in rain. Does that mean half of rainy trips ran late? Draw two circles before you answer.",
+          "explain": [
+            "In 100 trips, 20 were rainy, 10 were late and 5 were both. For one trip picked uniformly from the log, the chance of both is 5 in 100.",
+            "Given changes your denominator. P(late | rain) means the probability of delay given rain. Look only at the 20 rainy trips and count delays there.",
+            "Turn the condition around and the overlap stays at five. The group underneath changes to ten late trips. This distinction will help later when evaluating a model that sends warnings."
+          ],
+          "example": {
+            "code": "trips, rainy, late, both = 100, 20, 10, 5\nprint(f\"Late overall {late / trips:.0%}\")\nprint(f\"Late given rain {both / rainy:.0%}\")\nprint(f\"Rain given late {both / late:.0%}\")",
+            "output": "Late overall 10%\nLate given rain 25%\nRain given late 50%",
+            "note": "The totals imply 15 rainy on-time trips, 5 dry late trips and 75 dry on-time trips. These counts plus the 5 rainy delays recover all 100."
+          },
+          "pitfall": "You cannot divide by zero. If the log has no rainy trips, it cannot estimate lateness given rain.",
+          "task": "Out of 200 deliveries, 40 went beyond 5 km, 30 were late and 12 were both. Compute both conditional rates.",
+          "hint": "Write each denominator in words before calculating.",
+          "solution": "Late given far = 12 ÷ 40 = 30%. Far given late = 12 ÷ 30 = 40%. The overall late rate is 15%.",
+          "quiz": {
+            "question": "Eight of 20 alerts were correct. There were 10 real delays. Given an alert, what is the chance it was correct in this log?",
+            "options": [
+              "80%",
+              "40%",
+              "20%"
+            ],
+            "answer": 1,
+            "why": "The condition selects the 20 alerts. Eight correct alerts out of 20 gives 40%. Dividing by 10 asks about delays caught."
+          },
+          "interview": {
+            "q": "When would you call rain and delay independent?",
+            "a": "In a population, knowing it rained would leave the delay probability unchanged. The sample rates differ here, but random variation and route mix deserve checks."
+          },
+          "resource": {
+            "title": "OpenStax · Conditional probability",
+            "url": "https://openstax.org/books/statistics/pages/3-1-terminology"
+          }
+        },
+        {
+          "title": "Put uncertainty around a percentage",
+          "minutes": 24,
+          "skills": [
+            "Statistics",
+            "Sampling",
+            "Confidence intervals"
+          ],
+          "why": "Exactly 60% of 100 surveyed students want a late bus. Would a second random sample give exactly 60% again?",
+          "explain": [
+            "Write p for the fraction of yes responses in a sample of size n. A new sample changes p. The standard error estimates typical fluctuations. For independent random responses from a much larger population, use √(p × (1 − p) ÷ n).",
+            "When both yes and no counts are comfortably large, an approximate 95% interval extends about 1.96 standard errors each way. Over many repeated samples under the assumptions, roughly 95% of intervals built this way would contain the population fraction.",
+            "That margin covers sampling variation. A poll posted only in the night bus group can miss daytime students completely. More responses from the same narrow audience cannot repair this coverage problem."
+          ],
+          "example": {
+            "code": "from math import sqrt\nfor n in (100, 400):\n    p = 0.60\n    margin = 1.96 * sqrt(p * (1 - p) / n)\n    print(n, f\"{p-margin:.1%} to {p+margin:.1%}\")",
+            "output": "100 50.4% to 69.6%\n400 55.2% to 64.8%",
+            "note": "Four times the sample size halves the estimated margin at the same percentage. The square root makes increasing precision expensive."
+          },
+          "pitfall": "With a tiny sample or almost no failures, the normal approximation can mislead. Try a Wilson interval and report raw counts.",
+          "task": "In a random sample of 100 out of a very large student population, 50 say yes. Estimate the 95% interval.",
+          "hint": "sqrt(0.5 × 0.5 ÷ 100) = 0.05.",
+          "solution": "The margin is 1.96 × 0.05 = 0.098. The interval runs from 40.2% to 59.8%.",
+          "quiz": {
+            "question": "What does a narrower interval from 10,000 volunteers establish?",
+            "options": [
+              "Volunteers represent every student",
+              "Every future sample lies inside it",
+              "The estimated sampling margin shrank under the model"
+            ],
+            "answer": 2,
+            "why": "Precision under assumptions and representativeness are separate questions. Who volunteered still matters."
+          },
+          "interview": {
+            "q": "How would you improve the survey?",
+            "a": "I would randomly sample the student list, check response rates by year and campus, and report who might be missing alongside the interval."
+          },
+          "resource": {
+            "title": "Berkeley Data 8 · Confidence intervals",
+            "url": "https://inferentialthinking.com/chapters/13/3/confidence-intervals/"
+          }
+        },
+        {
+          "title": "Test whether a reminder helps",
+          "minutes": 26,
+          "skills": [
+            "A/B testing",
+            "Hypothesis testing",
+            "Causal inference",
+            "Statistics"
+          ],
+          "why": "Students who open placement reminders submit more applications. Do reminders help, or do motivated students simply open more messages?",
+          "explain": [
+            "Motivation can affect both opening and applying. It is a confounder. Randomly assign students to reminders or usual service. Pick the outcome and deadline in advance. Compare everyone as assigned.",
+            "Four of eight students receive a reminder. All four submit. Nobody else does. Under the sharp null hypothesis, reminders change nobody’s outcome. Keep those eight outcomes fixed and try every possible assignment.",
+            "For a two-sided randomization p-value, divide assignments producing gaps at least this extreme in either direction by all equally likely assignments."
+          ],
+          "example": {
+            "code": "from itertools import combinations\noutcomes = [1,1,1,1,0,0,0,0]\ngaps = []\nfor group in combinations(range(8), 4):\n    sent = sum(outcomes[i] for i in group)\n    other = sum(outcomes) - sent\n    gaps.append((sent - other) / 4)\nextreme = sum(abs(g) >= 1 for g in gaps)\nprint(extreme, len(gaps), round(extreme / len(gaps), 4))",
+            "output": "2 70 0.0286",
+            "note": "Only assigning all four successes or all four failures to the reminder group gives a gap of magnitude one. That is 2 out of 70 assignments."
+          },
+          "pitfall": "A p-value of 0.0286 does not give the probability that reminders fail. Eight people also give little evidence about other campuses.",
+          "task": "Keep the four total successes. If three occur in the reminder group, what is the observed gap?",
+          "hint": "One success remains among the four controls.",
+          "solution": "3/4 − 1/4 = 0.50, or 50 percentage points. In the code replace the threshold 1 with 0.5. The new p-value is 34/70, about 0.486.",
+          "quiz": {
+            "question": "Which comparison best preserves random assignment?",
+            "options": [
+              "Everyone assigned a reminder versus everyone assigned usual service",
+              "Openers versus non-openers",
+              "Only those who submitted"
+            ],
+            "answer": 0,
+            "why": "Opening and submitting happen after assignment. Filtering on either may recreate the motivation imbalance."
+          },
+          "interview": {
+            "q": "How would you decide whether to roll out reminders?",
+            "a": "I would compare the estimated lift and its uncertainty with a useful minimum, check opt-outs, and repeat on a larger representative group."
+          },
+          "resource": {
+            "title": "Berkeley Data 8 · Causality",
+            "url": "https://inferentialthinking.com/chapters/12/2/causality/index.html"
+          }
+        },
+        {
+          "title": "Rehearse tomorrow with yesterday’s data",
+          "minutes": 25,
+          "skills": [
+            "Machine learning",
+            "Data leakage",
+            "Cross-validation",
+            "Time series"
+          ],
+          "why": "Your perfect forecast uses plates_returned. At 10 am, where could that number come from?",
+          "explain": [
+            "Features are inputs. A label is the outcome to predict. Leakage means learning or evaluating with information unavailable at decision time. Timestamp every feature. Returned plates arrive after lunch.",
+            "Reserve the newest days for a final test. Train on earlier days and compare choices on the next block, called validation. Move the boundary forward across several forecasts. This is expanding-window cross-validation.",
+            "Set a baseline, a simple rule to beat. Estimate demand from earlier days. Average the absolute differences between forecasts and actual demand to get mean absolute error (MAE) in meals."
+          ],
+          "example": {
+            "code": "from statistics import mean, median\norders = [40, 42, 44, 46, 48, 50, 52, 54]\nfor end in (4, 5):\n    train = orders[:end]\n    guess = median(train)\n    actual = orders[end]\n    print(end + 1, guess, abs(actual - guess))\nprint(\"Test days held back\", len(orders[6:]))",
+            "output": "5 43.0 5.0\n6 44 6\nTest days held back 2",
+            "note": "The first four days give a median of 43 for day five. Once day five ends, its true count can enter training for day six. Days seven and eight stay sealed."
+          },
+          "pitfall": "Computing fill values or scales on the whole table leaks future information. Fit each transformation again inside each training window.",
+          "task": "Compute validation MAE. Compare it with predicting yesterday’s count.",
+          "hint": "Day four and day five had 46 and 48 orders.",
+          "solution": "Median errors are 5 and 6, averaging 5.5. Yesterday’s counts miss by 2 and 2, averaging 2. The second baseline wins on these two days.",
+          "quiz": {
+            "question": "What can a 10 am model use?",
+            "options": [
+              "Actual rainfall at 1 pm",
+              "Weather forecast issued at 9 am",
+              "Paid lunch bills at 2 pm"
+            ],
+            "answer": 1,
+            "why": "Only the morning forecast exists at prediction time. Store the forecast as originally issued."
+          },
+          "interview": {
+            "q": "What if several rows belong to the same student?",
+            "a": "If deployment predicts for unseen students, I hold out whole students. If predicting future visits, I also respect time and include only prior history."
+          },
+          "resource": {
+            "title": "scikit-learn · Data leakage",
+            "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Train, compare and question models",
+      "lessons": [
+        {
+          "title": "Move a line by one learning step",
+          "minutes": 30,
+          "skills": [
+            "Linear regression",
+            "Machine learning",
+            "Gradient descent",
+            "Loss"
+          ],
+          "why": "A print shop charges setup plus a per-page fee. Can a computer infer both from receipts?",
+          "explain": [
+            "Linear regression predicts ŷ = w × x + b. For x pages, weight w is rupees per extra page. Bias b is the predicted zero-page charge. With several inputs, interpret each weight holding others fixed.",
+            "Error e equals prediction minus actual bill. Squaring penalizes large misses. Mean squared error averages squared errors across receipts. For one receipt, loss equals e².",
+            "A gradient measures how loss changes as parameters move. For this receipt the weight slope is 2 × e × x and the bias slope is 2 × e. Gradient descent subtracts a fraction of each slope."
+          ],
+          "example": {
+            "code": "x, y = 2, 10\nw, b = 2.0, 1.0\nrate = 0.05\ne = w*x + b - y\nprint(\"Before\", w*x+b, e**2)\nw -= rate * 2 * e * x\nb -= rate * 2 * e\nprint(\"Parameters\", w, b)\nprint(\"After\", w*x+b, (w*x+b-y)**2)",
+            "output": "Before 5.0 25.0\nParameters 3.0 1.5\nAfter 7.5 6.25",
+            "note": "The first estimate is ₹5 too low. Both slopes are negative, so subtracting them increases both parameters. Squared loss falls from 25 to 6.25."
+          },
+          "pitfall": "Many lines fit one receipt. Collect different page counts and test unseen receipts. Weight sizes depend on units.",
+          "task": "Restart at w = 2, b = 1. What happens with a learning rate of 0.25?",
+          "hint": "Reuse slopes −20 and −10.",
+          "solution": "w = 7 and b = 3.5. The new prediction is 17.5. Loss rises to 56.25. The step overshot.",
+          "quiz": {
+            "question": "What does b = 4 mean in this model?",
+            "options": [
+              "Predicted charge at zero pages",
+              "Each page adds ₹4",
+              "The error is always ₹4"
+            ],
+            "answer": 0,
+            "why": "At x = 0 the weight term disappears. Whether that estimate corresponds to a real fee needs evidence."
+          },
+          "interview": {
+            "q": "Why add bias?",
+            "a": "Without an intercept the line must pass through zero. A separate offset lets the model represent a fixed fee independently of the per-page charge."
+          },
+          "resource": {
+            "title": "Google ML Crash Course · Gradient descent",
+            "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent"
+          }
+        },
+        {
+          "title": "Follow a tree to its prediction",
+          "minutes": 23,
+          "skills": [
+            "Decision trees",
+            "scikit-learn",
+            "Regression",
+            "Overfitting"
+          ],
+          "why": "A second counter opens for long queues. Waiting time suddenly drops. A straight line could miss that jump.",
+          "explain": [
+            "Decision trees ask questions about inputs. Answers select branches. Each final group of examples is a leaf. With squared-error regression, leaves predict their average outcome.",
+            "Compare possible splits by adding squared errors around each new group’s average. Prefer the largest reduction in total error. A depth-one tree asks one question. Deeper trees capture multiple changes.",
+            "In scikit-learn, X is a table with one row per observation and one column per feature. The target y contains a value per row. Fit learns from labelled rows. Predict applies the learned rule to new rows."
+          ],
+          "example": {
+            "code": "from sklearn.tree import DecisionTreeRegressor\nX = [[2], [4], [6], [8]]\ny = [8, 10, 3, 5]\ntree = DecisionTreeRegressor(max_depth=1, random_state=7)\ntree.fit(X, y)\nprint(tree.tree_.threshold[0])\nprint(tree.predict([[3], [7], [20]]).tolist())",
+            "output": "5.0\n[9.0, 4.0, 4.0]",
+            "note": "The split at 5 sends 2 and 4 to the left, averaging 9 minutes. The right side averages 4. Even a queue of 20 reaches that same leaf."
+          },
+          "pitfall": "An unrestricted tree may memorize noise. Compare depth settings on validation rows and question predictions far beyond the training range.",
+          "task": "Use the split at 5 and waits [6, 10, 4, 8]. Predict for queues of 5 and 9.",
+          "hint": "The left branch includes equality. Average the two waits in each leaf.",
+          "solution": "Queue 5 goes left, giving (6 + 10) ÷ 2 = 8 minutes. Queue 9 goes right, giving (4 + 8) ÷ 2 = 6 minutes.",
+          "quiz": {
+            "question": "A deeper tree cuts training error but raises validation error. What would you try first?",
+            "options": [
+              "Choose it for perfect training fit",
+              "Tune on the final test set",
+              "Try a shallower tree or larger minimum leaf"
+            ],
+            "answer": 2,
+            "why": "The wider train–validation gap suggests overfitting. Simpler rules can generalize better. Save the final test for a single comparison."
+          },
+          "interview": {
+            "q": "How does a random forest differ?",
+            "a": "It averages predictions from many trees trained with randomness in samples and often features. Averaging less-correlated errors can stabilize predictions."
+          },
+          "resource": {
+            "title": "scikit-learn · Decision trees",
+            "url": "https://scikit-learn.org/stable/modules/tree.html"
+          }
+        },
+        {
+          "title": "Set the price of a missed warning",
+          "minutes": 26,
+          "skills": [
+            "Classification",
+            "Logistic regression",
+            "Precision",
+            "Recall",
+            "Confusion matrix"
+          ],
+          "why": "Emergency trays cost ₹20 per false alarm. Missing a shortage costs ₹100. Which kitchen warnings are worth sending?",
+          "explain": [
+            "Classification predicts categories. Logistic regression maps a weighted sum z to a score between zero and one using the sigmoid 1 ÷ (1 + exp(−z)). A threshold converts scores into decisions.",
+            "Compare alerts with outcomes in a confusion matrix. True positives catch shortages. False positives waste trays. False negatives miss shortages. True negatives correctly stay quiet.",
+            "Precision asks how many alerts were correct. Recall asks how many shortages were caught. Lower thresholds can catch more shortages while creating false alarms. Compare costs on validation data."
+          ],
+          "example": {
+            "code": "scores = [0.9, 0.7, 0.4, 0.2, 0.1]\ntruth = [1, 0, 1, 0, 0]\nfor t in (0.8, 0.4):\n    alerts = [s >= t for s in scores]\n    tp = sum(a and y for a, y in zip(alerts, truth))\n    fp = sum(alerts) - tp\n    fn = sum(truth) - tp\n    print(t, tp, fp, fn, 20*fp + 100*fn)",
+            "output": "0.8 1 0 1 100\n0.4 2 1 0 20",
+            "note": "At 0.8 one shortage is missed. At 0.4 two of three alerts are correct. Recall reaches 100% and cost falls to ₹20."
+          },
+          "pitfall": "Check calibration. Events scored near 0.7 should occur roughly seven times in ten over many cases.",
+          "task": "Find precision, recall and cost at threshold 0.2.",
+          "hint": "Include equality. Four warnings are sent.",
+          "solution": "TP = 2, FP = 2, FN = 0. Precision = 2/4 = 50%. Recall = 2/2 = 100%. Cost = ₹40.",
+          "quiz": {
+            "question": "Only one day in 100 has a shortage. A model never warns. What are accuracy and shortage recall?",
+            "options": [
+              "1% and 100%",
+              "99% and 99%",
+              "99% and 0%"
+            ],
+            "answer": 2,
+            "why": "It labels 99 ordinary days correctly and misses the only shortage. Overall accuracy hides the failure."
+          },
+          "interview": {
+            "q": "When would you prioritize precision?",
+            "a": "When acting on a false alert is costly or capacity is scarce. I would still check how many real events we miss and share the trade-off."
+          },
+          "resource": {
+            "title": "Google ML Crash Course · Precision and recall",
+            "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+          }
+        },
+        {
+          "title": "Find patterns without labels",
+          "minutes": 24,
+          "skills": [
+            "Unsupervised learning",
+            "K-means",
+            "Clustering",
+            "NumPy"
+          ],
+          "why": "Can library visit counts reveal busy and quiet evenings even if nobody has labelled them?",
+          "explain": [
+            "Clustering is unsupervised. We provide measurements without correct categories. K-means uses k groups, each represented by its members’ average position, called a centre.",
+            "Start with k centres. Assign points to their nearest centre and recompute each centre. Repeat until assignments stabilize or iterations run out. The goal is small squared distances within groups.",
+            "Use one measurement first so you can see the arithmetic. With several measurements, a column in thousands can dominate a column in single digits. Choose meaningful units or standardize columns before comparing distances."
+          ],
+          "example": {
+            "code": "import numpy as np\nvisits = np.array([2, 4, 10, 12])\ncentres = np.array([2., 10.])\nfor step in range(2):\n    distance = abs(visits[:, None] - centres)\n    labels = distance.argmin(axis=1)\n    centres = np.array([visits[labels==i].mean()\n                        for i in range(2)])\n    print(labels.tolist(), centres.tolist())",
+            "output": "[0, 0, 1, 1] [3.0, 11.0]\n[0, 0, 1, 1] [3.0, 11.0]",
+            "note": "The first two evenings average 3 visitors and the others average 11. On the next round every evening stays in its group. The labels 0 and 1 are arbitrary."
+          },
+          "pitfall": "This miniature loop assumes each group has members. For real data use a library implementation with multiple starts, then check stability and usefulness.",
+          "task": "Starting from centres 3 and 11, add an evening with six visits. Perform one assignment and update on all five points.",
+          "hint": "Six is three units from 3 and five from 11.",
+          "solution": "The first group now holds 2, 4 and 6, averaging 4. The second stays at 11.",
+          "quiz": {
+            "question": "Which change could alter distance-based clusters without changing the underlying behaviour?",
+            "options": [
+              "Expressing only one of two features in minutes instead of hours",
+              "Renaming the output groups",
+              "Changing a chart title"
+            ],
+            "answer": 0,
+            "why": "Multiplying a single coordinate by 60 changes its influence on distance. The other choices affect presentation."
+          },
+          "interview": {
+            "q": "How do you choose k?",
+            "a": "I compare stability across starts and weeks, separation measures such as silhouette, and whether staff can actually act on the resulting groups."
+          },
+          "resource": {
+            "title": "Google · How k-means works",
+            "url": "https://developers.google.com/machine-learning/clustering/kmeans/overview"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Build a model you can defend",
+      "lessons": [
+        {
+          "title": "Watch a hidden neuron switch on",
+          "minutes": 25,
+          "skills": [
+            "Deep learning",
+            "Neural networks",
+            "ReLU",
+            "Linear algebra"
+          ],
+          "why": "Printing is free for ten pages. Each extra page costs ₹2. Can a straight line represent that?",
+          "explain": [
+            "A neuron combines weighted inputs and a bias. An activation function transforms this sum. ReLU, short for rectified linear unit, keeps positive values and outputs zero otherwise.",
+            "Our hidden neuron computes max(0, pages − 10). An output neuron doubles it. This switch gives the network a bend. Stacking linear layers without activation would still yield a straight line.",
+            "Computing outputs is a forward pass. During training, backpropagation works backwards to compute loss gradients. An optimizer updates weights. Here we choose them manually to see the bend."
+          ],
+          "example": {
+            "code": "def relu(x):\n    return max(0, x)\n\nfor pages in [6, 10, 13, 20]:\n    hidden = relu(1 * pages - 10)\n    bill = 2 * hidden\n    print(pages, hidden, bill)",
+            "output": "6 0 0\n10 0 0\n13 3 6\n20 10 20",
+            "note": "At 13 pages the hidden unit passes 3 chargeable pages to the output. At 6 pages the negative intermediate value becomes zero, preventing a negative bill."
+          },
+          "pitfall": "A ReLU stuck below zero for every row has zero local gradient. Check initialization and learning rate if many units stay silent.",
+          "task": "After page 20 the marginal price rises to ₹3. Write the formula and price 24 pages.",
+          "hint": "Keep charging ₹2 beyond ten. Add another ₹1 for each page beyond twenty.",
+          "solution": "bill = 2 * relu(pages - 10) + relu(pages - 20)\nAt 24 pages this gives 2 × 14 + 4 = ₹32.",
+          "quiz": {
+            "question": "What moves the first bend from 10 to 15 pages?",
+            "options": [
+              "Double the output weight",
+              "Delete the activation",
+              "Use relu(pages - 15)"
+            ],
+            "answer": 2,
+            "why": "The hidden input now crosses zero at 15. The output weight controls steepness after that crossing."
+          },
+          "interview": {
+            "q": "Would you use a neural network for this price list?",
+            "a": "I would implement the published rule directly and test the boundary cases. A learned model adds uncertainty to a fully specified calculation."
+          },
+          "resource": {
+            "title": "Google ML Crash Course · Activation functions",
+            "url": "https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions"
+          }
+        },
+        {
+          "title": "Package the whole prediction",
+          "minutes": 30,
+          "skills": [
+            "scikit-learn",
+            "Pipelines",
+            "Data preprocessing",
+            "Python",
+            "Regression"
+          ],
+          "why": "A model works in your notebook. On the cook’s laptop an empty booking cell crashes it. How do you carry the preparation steps along with the model?",
+          "explain": [
+            "A pipeline chains transformations and a model. Fit learns preprocessing from training rows, applies it and trains the model. Predict reuses those transformations.",
+            "An imputer fills missing bookings with the training median. StandardScaler subtracts the training mean and divides by the training standard deviation. Linear regression learns to predict demand. Scaling is optional here and useful for many distance-based models.",
+            "Fit the whole pipeline separately inside each validation split. Compare it with a baseline under the same conditions. Keep a record of feature names, units, data dates and package versions so someone else can repeat the run."
+          ],
+          "example": {
+            "code": "import numpy as np\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LinearRegression\n\nmodel = make_pipeline(SimpleImputer(strategy=\"median\"),\n                      StandardScaler(), LinearRegression())\nmodel.fit([[20], [30], [40]], [28, 38, 48])\npred = model.predict([[35], [np.nan]])\nprint(pred.round(1).tolist())",
+            "output": "[43.0, 38.0]",
+            "note": "The training median is 30. The examples follow demand = bookings + 8, so 35 gives 43 and the missing input gives 38. These tiny rows illustrate mechanics only."
+          },
+          "pitfall": "Zero confirmed bookings and a missing count have different meanings. A failed booking feed may warrant a manual review before anyone cooks.",
+          "task": "Refit with bookings 10, 20 and 60 and demand 18, 28 and 68. Predict for a missing input and for 25.",
+          "hint": "Find the middle training value. The relationship still adds eight.",
+          "solution": "model.fit([[10], [20], [60]], [18, 28, 68])\nprint(model.predict([[np.nan], [25]]).round(1).tolist())\n# [28.0, 33.0]",
+          "quiz": {
+            "question": "Which values should transform validation data?",
+            "options": [
+              "Means computed from all days",
+              "Means fitted on the training split",
+              "New means fitted on validation"
+            ],
+            "answer": 1,
+            "why": "Validation should imitate fresh observations. Training statistics can be reused immediately when a new order arrives."
+          },
+          "interview": {
+            "q": "Why use a pipeline in cross-validation?",
+            "a": "Each fold learns its own preprocessing using that fold’s training rows. This prevents other folds from influencing the fitted transformation."
+          },
+          "resource": {
+            "title": "scikit-learn · Pipeline",
+            "url": "https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html"
+          }
+        },
+        {
+          "title": "Ask what the model relies on",
+          "minutes": 23,
+          "skills": [
+            "Explainable AI",
+            "Permutation importance",
+            "Model evaluation",
+            "MAE"
+          ],
+          "why": "The cook asks whether bookings drive the forecast. What happens if you swap counts between days?",
+          "explain": [
+            "Measure validation error. Shuffle one input column while keeping all other columns and outcomes fixed. Measure error again without retraining. A large increase suggests reliance on that column.",
+            "This is permutation importance. Repeat several shuffles and report the mean increase and spread. Here we fix one rearrangement to simplify checking. Higher MAE is worse, so subtract original error from shuffled error.",
+            "Check that your model beats a baseline first. Compare ordinary, exam and rainy days separately. Overall scores can hide failures when the manager needs help most."
+          ],
+          "example": {
+            "code": "from sklearn.metrics import mean_absolute_error\nactual = [28, 38, 48]\ndef error(bookings):\n    estimates = [b + 8 for b in bookings]\n    return mean_absolute_error(actual, estimates)\n\noriginal = error([20, 30, 40])\nshuffled = error([40, 20, 30])\nprint(round(original, 2), round(shuffled - original, 2))",
+            "output": "0.0 13.33",
+            "note": "The rearranged forecasts are 48, 28 and 38. Their absolute errors are 20, 10 and 10. Averaging produces a rise of 13.33 meals."
+          },
+          "pitfall": "Two closely related columns can substitute for each other. Shuffling one may have little effect. Predictive reliance alone cannot establish cause.",
+          "task": "An exam indicator gives shuffled MAEs of 8, 6 and 7 meals. Original MAE is 5. Calculate the mean increase and the range of increases.",
+          "hint": "Subtract five from each trial first.",
+          "solution": "Increases are 3, 1 and 2 meals. The mean increase is 2 and the increases run from 1 to 3.",
+          "quiz": {
+            "question": "Shuffling a column reduces validation error slightly once. What next?",
+            "options": [
+              "Repeat the shuffle and check variation",
+              "Declare the column harmful forever",
+              "Claim a causal effect"
+            ],
+            "answer": 0,
+            "why": "A small negative result may come from random variation. Confirm it across repeats and validation periods before removing a feature."
+          },
+          "interview": {
+            "q": "Can you explain an individual forecast with this number?",
+            "a": "It summarizes reliance across a dataset. For one forecast I would inspect that row, compare with a plausible alternative and explain the model’s local calculation."
+          },
+          "resource": {
+            "title": "scikit-learn · Permutation importance",
+            "url": "https://scikit-learn.org/stable/modules/permutation_importance.html"
+          }
+        },
+        {
+          "title": "Run a forecast without surprises",
+          "minutes": 27,
+          "skills": [
+            "MLOps",
+            "Deployment",
+            "Data drift",
+            "Monitoring",
+            "Python"
+          ],
+          "why": "The evening menu launches. Bookings double overnight. Should you retrain, or did someone combine two meals?",
+          "explain": [
+            "Run a daily local batch job. At 10 am validate fields, units, freshness and ranges. Record day, model version, forecast and baseline. Keep the cook in control during trials.",
+            "Data drift means inputs have changed distribution. Concept drift means their relationship with outcomes changed. Higher bookings could mean growth or duplicated records. Check actual outcomes to judge consequences.",
+            "Match each forecast to actual demand. Compare recent MAE and shortages with the baseline, including exam days separately. Agree when to resume manual planning. Keep the previous working version."
+          ],
+          "example": {
+            "code": "from statistics import mean\nold, new = [40, 42, 38], [72, 80, 76]\npred, actual = [80, 88, 84], [78, 85, 81]\nbase = [70, 70, 70]\ndef mae(values):\n    return mean(abs(a-p) for a,p in zip(actual, values))\n\nprint(\"Input ratio\", mean(new)/mean(old))\nprint(\"Model\", round(mae(pred), 2))\nprint(\"Baseline\", round(mae(base), 2))",
+            "output": "Input ratio 1.9\nModel 2.67\nBaseline 11.33",
+            "note": "Bookings rose by 90%. Model errors average 2.67 meals while the baseline misses by 11.33. Three days warrant investigation and more observation."
+          },
+          "pitfall": "If meals sell out, sales alone undercount demand. Track unserved requests too. Otherwise a shortage can look like an accurate forecast.",
+          "task": "Actual counts are 70, 70 and 70. Recalculate MAEs. Pause if model MAE exceeds baseline MAE by over five. What happens?",
+          "hint": "The baseline always predicts 70.",
+          "solution": "The misses are 10, 18 and 14. Model MAE is 14 and baseline MAE is 0. Pause and check the incoming data and menu with staff.",
+          "quiz": {
+            "question": "Which observation most directly measures current forecast quality?",
+            "options": [
+              "An increase in mean bookings",
+              "Errors against newly observed demand",
+              "A larger training dataset"
+            ],
+            "answer": 1,
+            "why": "Recent paired predictions and outcomes let you evaluate actual mistakes. Input changes are early warnings."
+          },
+          "interview": {
+            "q": "How would you report a failed deployment?",
+            "a": "I would describe who was affected, restore the previous process, document the first failing input or date and add a test for the failure before retrying."
+          },
+          "resource": {
+            "title": "Google ML Crash Course · Monitoring pipelines",
+            "url": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+          }
+        }
+      ]
+    }
+  ],
+  "project": {
+    "title": "How many lunches should we cook?",
+    "brief": "At 10 am, predict total lunch demand for a campus canteen. The starter contains 48 simulated service days. Bookings and two yes/no flags are available in the morning. Exam means an exam is scheduled and rain_forecast means rain is expected. A 1 means yes. At closing, staff count meals served and people turned away. Prepare a reproducible notebook and a one-page recommendation to the cook.",
+    "steps": [
+      "Save canteen.csv next to your notebook. Load it with df = pd.read_csv(\"canteen.csv\").sort_values(\"day\"). Check one row per day, nonnegative counts and binary flags.",
+      "Set y = df.served + df.turned_away to count all demand. Set X = df[[\"bookings\",\"exam\",\"rain_forecast\"]]. Explain why each closing count would leak the answer.",
+      "Use days 1–28 for training, 29–38 for validation and 39–48 for the final test. In training, plot demand against bookings and compare the median extra meals on exam and ordinary days.",
+      "Start with extra = (y.iloc[:28] - df.bookings.iloc[:28]).median(). Add extra to each validation day’s bookings. Compare with the pipeline in lesson 14 using model.fit(X.iloc[:28], y.iloc[:28]) and model.predict(X.iloc[28:38]).",
+      "Use mean_absolute_error from sklearn.metrics to score each set of predictions against y.iloc[28:38]. Check your work against 18 extra meals and a validation MAE of 6.9 meals for the median rule. The linear pipeline should give about 2.61 meals on validation before rounding its predictions.",
+      "Choose your rule using validation. Refit on days 1–38 and evaluate once on days 39–48. Show actual and predicted demand on the same chart. For meal planning, round to whole meals and count shortages and leftovers separately.",
+      "Give the cook a concrete recommendation. Explain the largest miss, how many exam days informed your decision, and when you would revert to manual planning. Treat this small simulation as practice before any real trial."
+    ],
+    "rubric": [
+      "My notebook runs from a fresh start using the supplied CSV and states the package versions.",
+      "I can explain which inputs are available at 10 am and why sales alone miss some demand.",
+      "I report the validation and final test errors in meals, alongside a fair baseline and the dates or day numbers of each split.",
+      "My chart labels both axes and distinguishes forecasts from actual demand. My report explains shortages and leftovers in plain language.",
+      "I describe one limit of the simulation, a monitoring check and the fallback action if the forecast fails."
+    ],
+    "starter": "day,bookings,exam,rain_forecast,served,turned_away\n1,62,0,0,80,3\n2,30,0,1,41,0\n3,39,0,0,57,4\n4,42,0,0,55,0\n5,50,0,1,57,0\n6,39,1,0,58,11\n7,40,1,1,60,0\n8,34,0,0,51,1\n9,42,0,1,47,0\n10,51,1,0,69,10\n11,62,1,0,80,7\n12,54,0,0,73,3\n13,34,0,1,42,0\n14,43,0,1,49,0\n15,57,0,0,74,2\n16,60,0,0,75,0\n17,65,0,0,83,0\n18,51,0,0,65,0\n19,37,1,1,55,5\n20,56,0,1,70,0\n21,64,1,0,81,7\n22,42,0,0,58,0\n23,52,0,1,60,0\n24,40,0,1,51,0\n25,55,0,0,72,4\n26,39,0,1,54,0\n27,66,1,0,85,6\n28,46,0,0,65,0\n29,62,0,1,73,0\n30,60,1,0,77,12\n31,54,0,1,63,0\n32,53,0,1,68,0\n33,64,0,0,82,0\n34,46,1,0,63,10\n35,35,1,0,51,13\n36,34,0,1,41,0\n37,55,0,0,68,0\n38,56,0,1,71,0\n39,37,0,1,42,0\n40,36,0,0,51,0\n41,29,1,0,49,8\n42,48,1,1,67,3\n43,59,1,0,78,12\n44,42,0,1,48,0\n45,29,0,1,41,0\n46,63,0,0,77,0\n47,28,1,1,46,1\n48,54,0,0,68,0\n",
+    "filename": "canteen.csv"
+  }
+}

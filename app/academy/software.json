@@ -1,0 +1,731 @@
+{
+  "modules": [
+    {
+      "title": "Write your first Python programs",
+      "lessons": [
+        {
+          "title": "A bill that adds up",
+          "minutes": 20,
+          "skills": [
+            "Python",
+            "Variables",
+            "Data types"
+          ],
+          "why": "You type 3 into a canteen form. The computer receives text and charges you ₹333 instead of ₹9. How did that happen?",
+          "explain": [
+            "Install Python 3 from python.org. In the included IDLE app, open a new file, save it as bill.py and press F5 to run it. Alternatively, open a terminal in that folder and enter python3 bill.py or py bill.py on Windows.",
+            "Python reads these lines from top to bottom. A variable gives a value a name. The equals sign assigns the value on the right to the name on the left. Quotes create a string, a sequence of text characters.",
+            "Multiplication repeats a string but multiplies a number. Convert the text with int() before doing arithmetic. An f-string substitutes values inside braces. print() displays the result."
+          ],
+          "example": {
+            "code": "raw = \"3\"\nprint(raw * 3)\nquantity = int(raw)\nprice = 3\ntotal = price * quantity\nprint(f\"Pay ₹{total}\")",
+            "output": "333\nPay ₹9",
+            "note": "The first line of output joins three copies of the character 3. The second uses integer multiplication. Replace the first line with raw = input('Quantity? ') to try your own value."
+          },
+          "pitfall": "Leave student IDs such as 007 as strings. Converting an ID to an integer loses its leading zeroes.",
+          "task": "Each lab printout costs ₹2. A form gives you pages = '12'. Add a single ₹5 binding charge and print the total.",
+          "hint": "Convert pages once. Add binding after multiplying.",
+          "solution": "pages = \"12\"\ntotal = int(pages) * 2 + 5\nprint(total)  # 29",
+          "quiz": {
+            "question": "What does print(int(\"4\" * 2) + 1) display?",
+            "options": [
+              "9",
+              "45",
+              "81"
+            ],
+            "answer": 1,
+            "why": "Python repeats the text first, producing '44'. int turns it into 44 and adding one produces 45."
+          },
+          "interview": {
+            "q": "How would you store ₹12.50 for a payment calculation?",
+            "a": "I would store 1250 paise as an integer and convert to rupees for display. That keeps small amounts exact during addition."
+          },
+          "resource": {
+            "title": "Harvard CS50P · Variables and functions",
+            "url": "https://cs50.harvard.edu/python/notes/0/"
+          }
+        },
+        {
+          "title": "Turn a rule into a function",
+          "minutes": 22,
+          "skills": [
+            "Python",
+            "Functions",
+            "Conditionals"
+          ],
+          "why": "At a college festival, children under 10 enter free. Students get a discount. A nine-year-old student arrives. Which rule wins?",
+          "explain": [
+            "Write the expected results before coding. Assume a valid age in whole years. Free entry takes priority, then a student pays ₹40, then everyone else pays ₹80. Choose examples at ages 9 and 10.",
+            "def introduces a reusable function. The names in parentheses are parameters. Indent the body with four spaces. A comparison such as age < 10 yields a Boolean value, True or False.",
+            "An if block runs when its condition is true. return sends a value back to whoever called the function and ends that call. This lets the rest of your program add two ticket prices or display a receipt."
+          ],
+          "example": {
+            "code": "def fee(age, student):\n    if age < 10:\n        return 0\n    if student:\n        return 40\n    return 80\n\nprint(fee(9, True))\nprint(fee(10, True) + fee(30, False))",
+            "output": "0\n120",
+            "note": "The first call ends at return 0. Age 10 skips the first condition and receives the ₹40 student rate. The adult pays ₹80."
+          },
+          "pitfall": "Text like 'False' is a nonempty string and counts as true in an if condition. Pass the actual Boolean False.",
+          "task": "Write delivery(total, member). A member or anyone spending at least ₹499 gets free delivery. Otherwise the charge is ₹35. Try ₹498 and ₹499 as a nonmember.",
+          "hint": "Use or to accept either condition. Include equality in the threshold.",
+          "solution": "def delivery(total, member):\n    if member or total >= 499:\n        return 0\n    return 35\n\nprint(delivery(498, False))  # 35\nprint(delivery(499, False))  # 0",
+          "quiz": {
+            "question": "Free delivery now requires membership AND a bill of ₹499 or more. Who qualifies?",
+            "options": [
+              "A member spending ₹498",
+              "A guest spending ₹500",
+              "A member spending ₹499"
+            ],
+            "answer": 2,
+            "why": "Both conditions must hold. The third shopper is a member and meets the threshold exactly."
+          },
+          "interview": {
+            "q": "Why return a fee instead of just printing it?",
+            "a": "A returned number can be tested, added or formatted later. The same pricing function can serve a command line and a web page."
+          },
+          "resource": {
+            "title": "Harvard CS50P · Conditionals",
+            "url": "https://cs50.harvard.edu/python/notes/1/"
+          }
+        },
+        {
+          "title": "Count a crowd with a loop",
+          "minutes": 23,
+          "skills": [
+            "Python",
+            "Lists",
+            "Dictionaries",
+            "Loops"
+          ],
+          "why": "The chess club received five registrations but nobody agrees how many students came from each branch. A spelling difference is hiding a duplicate label.",
+          "explain": [
+            "A list holds items in order and keeps repeated values. A for loop takes one item at a time. On the first pass, raw is the first item. On the next pass it becomes the second item.",
+            "A dictionary connects keys to values. Here each key is a branch and its value is a count. Creating counts before the loop keeps the totals alive between passes.",
+            "strip() removes surrounding spaces and upper() creates uppercase text. The original list stays unchanged. Skip a blank result with continue. Then read the old count using get(key, 0), add one and store it back."
+          ],
+          "example": {
+            "code": "branches = [\"CSE\", \" ece \", \"cse\", \"\", \"ECE\"]\ncounts = {}\nfor raw in branches:\n    branch = raw.strip().upper()\n    if not branch:\n        continue\n    counts[branch] = counts.get(branch, 0) + 1\nprint(counts)",
+            "output": "{'CSE': 2, 'ECE': 2}",
+            "note": "On pass three, the key CSE already has one vote. Reading 1 and writing 2 changes the dictionary. Pass four skips the update entirely."
+          },
+          "pitfall": "Creating counts inside the loop erases earlier totals. Draw one row per pass with raw, key and count to see where state disappears.",
+          "task": "For orders = ['Tea', 'tea ', 'Coffee', 'tea'], count each drink after trimming and converting to lowercase. Print tea's count, even if tea is absent.",
+          "hint": "Use lower() and give the final lookup a default of zero.",
+          "solution": "orders = [\"Tea\", \"tea \", \"Coffee\", \"tea\"]\ntotals = {}\nfor item in orders:\n    key = item.strip().lower()\n    totals[key] = totals.get(key, 0) + 1\nprint(totals.get(\"tea\", 0))  # 3",
+          "quiz": {
+            "question": "After d = {} and x = d.get('A', 0), what does d contain?",
+            "options": [
+              "{}",
+              "{'A': 0}",
+              "{'A': 1}"
+            ],
+            "answer": 0,
+            "why": "get returns a fallback for a missing key. An assignment such as d['A'] = x would store it."
+          },
+          "interview": {
+            "q": "When should two labels stay separate?",
+            "a": "If the values are case-sensitive identifiers, changing case could combine different records. I would confirm the business rule before normalising keys."
+          },
+          "resource": {
+            "title": "Harvard CS50P · Loops, lists and dictionaries",
+            "url": "https://cs50.harvard.edu/python/notes/2/"
+          }
+        },
+        {
+          "title": "Catch a bug and keep it fixed",
+          "minutes": 28,
+          "skills": [
+            "Python",
+            "Debugging",
+            "Unit testing",
+            "Exceptions"
+          ],
+          "why": "A seat booking crashed on the input 'two'. A teammate fixed that crash, yet the form still accepts minus one. Create a repeatable check for both failures.",
+          "explain": [
+            "Reproduce the smallest failing input. A Python traceback lists where a failure travelled. Read the exception on the last line and inspect the closest line in your own code. int('two') raises ValueError.",
+            "Define the contract. Our function accepts text, returns a count from 1 through 4 or returns None for invalid input. Catch ValueError only around the conversion. A successful conversion still needs a range check.",
+            "Write an assert for each example. A failed assertion stops this test script, so give important failures a helpful message. A regression test keeps a fixed problem from silently returning."
+          ],
+          "example": {
+            "code": "def seats(text):\n    try:\n        n = int(text)\n    except ValueError:\n        return None\n    if 1 <= n <= 4:\n        return n\n    return None\n\nassert seats(\"two\") is None\nassert seats(\"-1\") is None\nassert seats(\"4\") == 4\nprint(\"3 checks passed\")",
+            "output": "3 checks passed",
+            "note": "Each assert compares a fresh call with a known answer. Temporarily change <= 4 to < 4. The last assertion catches the bug. Restore it before continuing."
+          },
+          "pitfall": "Python can skip assertions in optimised mode. Keep required input checks in the function and use assertions to test them.",
+          "task": "Add four checks below the example for zero, one, five and a blank string. Predict which call returns an integer.",
+          "hint": "The smallest allowed number is one. Empty text fails during conversion.",
+          "solution": "assert seats(\"0\") is None\nassert seats(\"1\") == 1\nassert seats(\"5\") is None\nassert seats(\"\") is None\nprint(\"4 more checks passed\")",
+          "quiz": {
+            "question": "The rule changes to allow up to six seats. Which pair best tests the new upper boundary?",
+            "options": [
+              "1 and 2",
+              "6 and 7",
+              "4 and 5"
+            ],
+            "answer": 1,
+            "why": "Six is the largest valid count. Seven is the first invalid one. Comparing both catches an incorrect boundary in either direction."
+          },
+          "interview": {
+            "q": "How would you debug a failure reported only on one laptop?",
+            "a": "I would record the input, Python version, working folder and traceback without collecting private data. Then I would reproduce it in a small script, fix the cause and save the test."
+          },
+          "resource": {
+            "title": "Harvard CS50P · Unit tests",
+            "url": "https://cs50.harvard.edu/python/notes/5/"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Build a small app with a team",
+      "lessons": [
+        {
+          "title": "Save a change with Git",
+          "minutes": 24,
+          "skills": [
+            "Git",
+            "Version control",
+            "Code review"
+          ],
+          "why": "Your partner fixed the ticket price. You changed the colour of the receipt. Which version of final_final_2.py should go to the club?",
+          "explain": [
+            "Git records named snapshots of a project on your laptop. A repository holds the history. A branch is a movable name pointing to a commit. You can work on a branch and let a teammate review its changes before merging.",
+            "Picture three places. Your working folder contains today's files. The staging area holds the exact changes planned for the next snapshot. A commit saves the staged snapshot with a message explaining the change.",
+            "Install Git from git-scm.com. In an empty practice folder run git init. Create bill.py from lesson one in that folder. For your first commit, Git may ask you to configure a name and email. Use a suitable author identity. Enter the commands one at a time and treat lines beginning with # as instructions."
+          ],
+          "example": {
+            "code": "git add bill.py\ngit commit -m \"Calculate the canteen bill\"\ngit switch -c fix/receipt\n# Pause to add a receipt heading to bill.py and save it\ngit status --short\ngit add bill.py\ngit status --short",
+            "output": " M bill.py\nM  bill.py",
+            "note": "These are the two short status lines, with other command messages omitted. The right column reports an unstaged edit. After git add, the left column reports a staged change."
+          },
+          "pitfall": "Editing a file after staging leaves the later edit outside that snapshot. Check git diff --staged before committing. Keep credentials and real student records out of your practice repository.",
+          "task": "While the heading is staged, change another line in bill.py. Inspect both edits separately, then commit only the heading and check the remaining work.",
+          "hint": "git diff shows unstaged changes. git commit without a filename uses the staged snapshot.",
+          "solution": "git diff --staged\ngit diff\ngit commit -m \"Show a heading on the receipt\"\ngit status --short\n# Expected remaining change\n#  M bill.py",
+          "quiz": {
+            "question": "How can a teammate review the exact next snapshot before you commit it?",
+            "options": [
+              "Read git log",
+              "Run git switch -c review",
+              "Inspect git diff --staged"
+            ],
+            "answer": 2,
+            "why": "The staged diff compares the proposed snapshot with the last commit. The log covers existing history and switching branches creates no review."
+          },
+          "interview": {
+            "q": "How do you handle a merge conflict?",
+            "a": "I read both changes, clarify their intent, edit one combined result, run tests and stage the resolved files before completing the merge."
+          },
+          "resource": {
+            "title": "Pro Git · Recording changes",
+            "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+          }
+        },
+        {
+          "title": "Read a messy CSV safely",
+          "minutes": 23,
+          "skills": [
+            "Python",
+            "CSV",
+            "File handling",
+            "Data validation"
+          ],
+          "why": "The event secretary emailed a spreadsheet export. One club is called Art, Music. Splitting every line at commas gives this club an extra column.",
+          "explain": [
+            "A CSV file stores rows of text. The first row often names each column. A quoted field may contain a comma. Python's csv module understands those rules and DictReader maps each header to a value.",
+            "Use a with block around an open file so Python closes it even if processing fails. For a real file, replace StringIO(sample) below with open('bookings.csv', encoding='utf-8', newline=''). StringIO acts like a file in memory for this exercise.",
+            "Check headers before processing a real export. Convert seat counts deliberately. Decide what to do with bad rows. This example logs their club names and continues counting valid rows."
+          ],
+          "example": {
+            "code": "import csv\nfrom io import StringIO\n\nsample = 'club,seats\\n\"Art, Music\",2\\nDrama,?\\nChess,3\\n'\ntotal = 0\nwith StringIO(sample) as file:\n    for row in csv.DictReader(file):\n        count = row[\"seats\"]\n        if not count or not count.isdecimal():\n            print(\"Check\", row[\"club\"])\n            continue\n        total += int(count)\nprint(total)",
+            "output": "Check Drama\n5",
+            "note": "The CSV reader preserves the full name Art, Music. The question mark fails the decimal check, so only two and three contribute to the total."
+          },
+          "pitfall": "A decimal check allows zero. If your business requires at least one seat, add that rule after conversion.",
+          "task": "Extend the example to report a count of rejected rows and accept only 1 through 4. Append Dance,0 and Code,5 as new lines. What changes?",
+          "hint": "Set rejected to zero before the loop. Use a short-circuit check so int never sees '?'.",
+          "solution": "# Start with the original imports and sample\nsample += \"Dance,0\\nCode,5\\n\"\nrejected = total = 0\nfor row in csv.DictReader(StringIO(sample)):\n    s = row[\"seats\"] or \"\"\n    if not s.isdecimal() or not 1 <= int(s) <= 4:\n        rejected += 1\n        continue\n    total += int(s)\nprint(total, rejected)  # 5 3",
+          "quiz": {
+            "question": "A CSV cell contains 003 as an event code. What should the importer do?",
+            "options": [
+              "Keep the text as supplied",
+              "Convert every field to int",
+              "Strip all zeroes"
+            ],
+            "answer": 0,
+            "why": "The event code identifies a record. Preserving the text keeps meaningful leading zeroes intact."
+          },
+          "interview": {
+            "q": "How would you process a file bigger than memory?",
+            "a": "I would iterate over rows, keeping only required totals and writing rejects separately. If distinct keys also exceed memory I would aggregate in batches or in a database."
+          },
+          "resource": {
+            "title": "Python · CSV file handling",
+            "url": "https://docs.python.org/3/library/csv.html"
+          }
+        },
+        {
+          "title": "Give each event its own state",
+          "minutes": 26,
+          "skills": [
+            "Python",
+            "OOP",
+            "Classes",
+            "Encapsulation"
+          ],
+          "why": "Two workshops share the same booking code. One fills up while the other has ten seats. A single global counter has just become a problem.",
+          "explain": [
+            "A class describes how a kind of object behaves. Each object, called an instance, holds its own state. Python runs __init__ when you create one and self refers to that instance.",
+            "A method is a function attached to a class. Give the method responsible for booking a rule it must always preserve. Here an event starts with nonnegative capacity and a booking can never push the remaining number below zero.",
+            "Keep related rules in one place. A command line and a web page can both call reserve. This design assumes a single running process and one request at a time. Later we will move the rule into storage shared by several requests."
+          ],
+          "example": {
+            "code": "class Event:\n    def __init__(self, capacity):\n        if capacity < 0:\n            raise ValueError(\"Negative capacity\")\n        self.left = capacity\n\n    def reserve(self, count):\n        if count <= 0 or count > self.left:\n            return False\n        self.left -= count\n        return True\n\nart = Event(3)\ncode = Event(10)\nprint(art.reserve(2), art.reserve(2))\nprint(art.left, code.left)",
+            "output": "True False\n1 10",
+            "note": "The first reservation subtracts two. The second would require two more seats and returns before changing anything. The code workshop has a separate counter."
+          },
+          "pitfall": "The method expects integer input. Validate form values before calling it. A decimal like 1.5 would otherwise pass the range check.",
+          "task": "Add a cancel method to restore count seats without exceeding original capacity. Starting from the example, cancel two art seats twice. Assume valid integer inputs.",
+          "hint": "Store the original capacity during initialisation. Compare the proposed new total against it before updating.",
+          "solution": "# Add inside __init__\nself.capacity = capacity\n\n# Add inside Event, alongside reserve\ndef cancel(self, count):\n    if count <= 0 or self.left + count > self.capacity:\n        return False\n    self.left += count\n    return True\n\n# After the original two reserve calls\nprint(art.cancel(2), art.cancel(2), art.left)  # True False 3",
+          "quiz": {
+            "question": "What happens if b = art and then b.reserve(1) succeeds?",
+            "options": [
+              "Python creates a new event",
+              "art.left also decreases",
+              "Only b.left changes"
+            ],
+            "answer": 1,
+            "why": "Both names refer to the same instance. Assignment by itself creates no copy."
+          },
+          "interview": {
+            "q": "Would you build a class for every calculation?",
+            "a": "I use a function for a calculation with explicit inputs. I reach for a class when several operations share state and must preserve a common rule."
+          },
+          "resource": {
+            "title": "Harvard CS50P · Object-oriented programming",
+            "url": "https://cs50.harvard.edu/python/notes/8/"
+          }
+        },
+        {
+          "title": "Keep bookings in SQLite",
+          "minutes": 32,
+          "skills": [
+            "Python",
+            "SQL",
+            "SQLite",
+            "Databases"
+          ],
+          "why": "All bookings disappeared when the secretary closed the program. Give the next version a place to store records and a way to ask questions about them.",
+          "explain": [
+            "A relational database stores rows in tables. Each column describes one property and a primary key uniquely identifies a row. SQLite is available through Python's sqlite3 module. Use ':memory:' for disposable practice or a filename such as 'club.db' for storage across launches.",
+            "CREATE TABLE describes the columns. INSERT adds records. Bind values using question marks and a separate sequence. This keeps names and other user input separate from the structure of the query.",
+            "SELECT chooses what to return. WHERE filters the rows. SUM adds a column and COALESCE supplies zero if no rows match. commit saves the changes in a transaction. close releases the connection."
+          ],
+          "example": {
+            "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"\"\"CREATE TABLE booking(\n    id INTEGER PRIMARY KEY, club TEXT,\n    seats INTEGER NOT NULL CHECK(seats > 0))\"\"\")\nrows = [(\"Art\", 2), (\"Chess\", 1), (\"Art\", 3)]\ndb.executemany(\"INSERT INTO booking(club,seats) VALUES(?,?)\", rows)\ndb.commit()\nsql = \"SELECT COALESCE(SUM(seats),0) FROM booking WHERE club=?\"\nprint(db.execute(sql, (\"Art\",)).fetchone()[0])\ndb.close()",
+            "output": "5",
+            "note": "The filter keeps two Art bookings. Their quantities add to five. fetchone returns a row and [0] extracts the first column. The comma in ('Art',) makes a one-item tuple."
+          },
+          "pitfall": "Running this setup repeatedly against a file may recreate a table or duplicate seed rows. Initialise a persistent database once and keep demo data separate.",
+          "task": "Before closing the connection, list each club with its total seats. Sort by total seats from high to low, then by club name.",
+          "hint": "Use GROUP BY club to produce a row per club. Give the sum a short name with AS.",
+          "solution": "sql = \"\"\"SELECT club, SUM(seats) AS total\n         FROM booking GROUP BY club\n         ORDER BY total DESC, club\"\"\"\nprint(db.execute(sql).fetchall())\n# [('Art', 5), ('Chess', 1)]",
+          "quiz": {
+            "question": "Which query returns the number of Art bookings, regardless of group size?",
+            "options": [
+              "SELECT SUM(seats) FROM booking",
+              "SELECT MAX(seats) FROM booking",
+              "SELECT COUNT(*) FROM booking WHERE club='Art'"
+            ],
+            "answer": 2,
+            "why": "COUNT(*) counts matching rows. Two Art records represent five seats."
+          },
+          "interview": {
+            "q": "When would you add an index?",
+            "a": "I would inspect a frequent slow query and its query plan. An index on club can reduce row scans for selective filters, with extra storage and work during writes."
+          },
+          "resource": {
+            "title": "Python · SQLite tutorial and parameter binding",
+            "url": "https://docs.python.org/3/library/sqlite3.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Solve interview problems by tracing",
+      "lessons": [
+        {
+          "title": "Find a pair in one pass",
+          "minutes": 27,
+          "skills": [
+            "Python",
+            "DSA",
+            "Hash maps",
+            "Time complexity"
+          ],
+          "why": "You can spend exactly ₹100 on two different canteen items. The interviewer wants the positions of the items, even if their prices are equal.",
+          "explain": [
+            "Start with a simple solution. Trying every pair of n items checks up to n × (n − 1) / 2 combinations. Doubling a large list roughly quadruples the work. We describe this growth as O(n²), or quadratic time.",
+            "Flip the question. If this snack costs ₹65, did we already see ₹35? A dictionary maps each earlier price to a position. Looking up a key usually takes constant time. enumerate gives each item a position starting at zero.",
+            "Before each step, the dictionary contains only earlier items. This fact is called an invariant. Checking before storing stops a single ₹50 item from matching itself. Return None when no pair exists."
+          ],
+          "example": {
+            "code": "def pair(prices, target):\n    seen = {}\n    for i, price in enumerate(prices):\n        needed = target - price\n        if needed in seen:\n            return seen[needed], i\n        seen[price] = i\n    return None\n\nprint(pair([35, 10, 65, 50], 100))\nprint(pair([50], 100))",
+            "output": "(0, 2)\nNone",
+            "note": "Prices 35 and 10 enter the dictionary first. At index 2 the needed price is 35. The lookup finds index 0 and the function returns immediately."
+          },
+          "pitfall": "Average O(n) time here relies on typical hash lookups. The dictionary may also hold n keys, so extra space is O(n).",
+          "task": "Run pair on [50, 50], [40, 40, 60] and an empty list with target 100. Change it to keep the earliest position for each price.",
+          "hint": "An assignment to an existing key overwrites its old value. Only write a missing key.",
+          "solution": "# Original answers are (0, 1), (1, 2) and None.\n# Replace seen[price] = i with these two lines\nif price not in seen:\n    seen[price] = i\n# The middle answer becomes (0, 2).",
+          "quiz": {
+            "question": "How many pairs does the simple approach check for 10 items if no solution exists?",
+            "options": [
+              "45",
+              "10",
+              "100"
+            ],
+            "answer": 0,
+            "why": "Each pair is counted once. Nine partners for the first item, then eight, down to one. The total is 45."
+          },
+          "interview": {
+            "q": "Which requirement would change the algorithm?",
+            "a": "Returning every matching pair changes the output size. Many identical prices could produce quadratically many results. I would ask whether one answer is sufficient."
+          },
+          "resource": {
+            "title": "Runestone · How hashing works",
+            "url": "https://runestone.academy/ns/books/published/pythonds3/SortSearch/Hashing.html"
+          }
+        },
+        {
+          "title": "Search a sorted list by halves",
+          "minutes": 26,
+          "skills": [
+            "Python",
+            "Binary search",
+            "Algorithms",
+            "DSA"
+          ],
+          "why": "A lab booking desk lists free times as minutes after midnight. You need the first slot that starts at or after your class ends. An exact time may be absent.",
+          "explain": [
+            "Sorted values let one comparison rule out an entire region. Binary search keeps cutting the remaining region in half. A million positions take about twenty comparisons to narrow down.",
+            "Use a range that includes lo and excludes hi. Start with lo = 0 and hi = len(times). Every position before lo holds a time that is too early. Every position at or after hi has a time that is late enough.",
+            "Inspect the middle position. When its time is too early, move lo past it. Otherwise move hi to that position, keeping it as a possible answer. When lo equals hi, the boundary has been found."
+          ],
+          "example": {
+            "code": "def first_slot(times, end):\n    lo, hi = 0, len(times)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if times[mid] < end:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\nslots = [540, 600, 600, 660]\ni = first_slot(slots, 600)\nprint(i, slots[i])",
+            "output": "1 600",
+            "note": "Index 2 has 600, so hi becomes 2. Index 1 also has 600, so hi becomes 1. Index 0 has 540, so lo becomes 1. The first duplicate wins."
+          },
+          "pitfall": "When every time is too early, the answer equals the list length. Check it before indexing or Python raises IndexError.",
+          "task": "For the same list, print a usable time or 'Full' for end values 530, 601 and 700. Also try an empty list.",
+          "hint": "Loop over the three requests. Only access slots[i] when i is within the list.",
+          "solution": "for end in [530, 601, 700]:\n    i = first_slot(slots, end)\n    print(slots[i] if i < len(slots) else \"Full\")\n# 540, then 660, then Full\nprint(first_slot([], 600))  # 0",
+          "quiz": {
+            "question": "Which change finds the first slot strictly later than end?",
+            "options": [
+              "Start lo at 1",
+              "Use times[mid] <= end in the if",
+              "Use hi = mid - 1"
+            ],
+            "answer": 1,
+            "why": "Equal times now count as too early. Moving lo past them skips all equal values."
+          },
+          "interview": {
+            "q": "Why might you choose a scan?",
+            "a": "For one query on unsorted data, a single O(n) scan to find the smallest qualifying time can cost less than sorting first. Repeated searches can justify a sorted index."
+          },
+          "resource": {
+            "title": "Runestone · Binary search",
+            "url": "https://runestone.academy/ns/books/published/pythonds3/SortSearch/TheBinarySearch.html"
+          }
+        },
+        {
+          "title": "Sort two piles fairly",
+          "minutes": 30,
+          "skills": [
+            "Python",
+            "Recursion",
+            "Merge sort",
+            "Algorithms"
+          ],
+          "why": "Two volunteers record festival registrations in arrival order. You need a list sorted by payment amount while keeping the original order for ties.",
+          "explain": [
+            "Recursion solves a problem by calling the same function on smaller inputs. The base case is where calls stop. A list with zero or one entry is already sorted. Any longer list splits into two smaller halves.",
+            "Merge sort sorts each half recursively. Then it looks at the next unused entry in each sorted half, takes the smaller one and advances that side. If one side runs out, append everything remaining on the other side.",
+            "A stable sort keeps tied items in their original order. Here each record is a pair of amount and name. Compare the amounts at position zero. Choose the left record first on ties to preserve the earlier arrival."
+          ],
+          "example": {
+            "code": "def sort_rows(rows):\n    if len(rows) <= 1:\n        return rows\n    m = len(rows) // 2\n    a = sort_rows(rows[:m])\n    b = sort_rows(rows[m:])\n    i = j = 0\n    out = []\n    while i < len(a) and j < len(b):\n        if a[i][0] <= b[j][0]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]\n\nprint(sort_rows([(3, \"A\"), (1, \"B\"), (3, \"C\")]))",
+            "output": "[(1, 'B'), (3, 'A'), (3, 'C')]",
+            "note": "During the final merge the right side contributes B first. A and C tie. Taking A first keeps the original order."
+          },
+          "pitfall": "Changing <= to < still sorts amounts correctly, but reverses some ties. Add a test where equal values start on opposite sides.",
+          "task": "Sort [(2, 'Z'), (2, 'A'), (1, 'P')]. Compare the answer with Python's sorted function using the amount as a key.",
+          "hint": "Use a small function that returns the first item of a record.",
+          "solution": "rows = [(2, \"Z\"), (2, \"A\"), (1, \"P\")]\ndef amount(row):\n    return row[0]\n\nassert sort_rows(rows) == sorted(rows, key=amount)\nprint(sort_rows(rows))\n# [(1, 'P'), (2, 'Z'), (2, 'A')]",
+          "quiz": {
+            "question": "How many rounds of halving take eight entries down to single entries?",
+            "options": [
+              "8",
+              "4",
+              "3"
+            ],
+            "answer": 2,
+            "why": "The sizes are 8, 4, 2 and 1. There are three splits along a path."
+          },
+          "interview": {
+            "q": "Explain the cost of merge sort.",
+            "a": "Each level merges about n entries in total. Halving creates about log₂ n levels. That gives O(n log n) time and this version needs O(n) peak auxiliary space."
+          },
+          "resource": {
+            "title": "Runestone · Merge sort",
+            "url": "https://runestone.academy/ns/books/published/pythonds3/SortSearch/TheMergeSort.html"
+          }
+        },
+        {
+          "title": "Find the fewest bus stops",
+          "minutes": 30,
+          "skills": [
+            "Python",
+            "Graphs",
+            "Queues",
+            "Breadth-first search"
+          ],
+          "why": "You want to reach the library from the college gate in the fewest bus hops. One route loops back to the gate. How do you avoid travelling in circles?",
+          "explain": [
+            "A graph describes places as vertices and direct connections as edges. An adjacency list gives each place a list of reachable neighbours. Our example uses one-way routes and each ride counts as one hop.",
+            "A queue serves the earliest arrival first. A stack serves the most recent addition first, like the undo history of an editor. Breadth-first search uses a queue to process all stops one hop away before stops two hops away.",
+            "Start with distance zero at the gate. When you discover a new neighbour, write its distance immediately and put it in the queue. This makes the distance dictionary double as a visited set, even if a route circles back."
+          ],
+          "example": {
+            "code": "from collections import deque\n\nroutes = {\"Gate\": [\"Lab\", \"Hall\"],\n          \"Lab\": [\"Gate\", \"Cafe\"],\n          \"Hall\": [\"Library\"],\n          \"Cafe\": [\"Library\"]}\n\ndef hops(graph, start):\n    queue = deque([start])\n    dist = {start: 0}\n    while queue:\n        here = queue.popleft()\n        for nxt in graph.get(here, []):\n            if nxt not in dist:\n                dist[nxt] = dist[here] + 1\n                queue.append(nxt)\n    return dist\n\nprint(hops(routes, \"Gate\")[\"Library\"])",
+            "output": "2",
+            "note": "The gate adds Lab and Hall. Lab adds Cafe. Hall reaches Library after two hops. A later route through Cafe cannot replace the first distance."
+          },
+          "pitfall": "Fewest hops may still mean a longer journey in minutes. With different nonnegative travel times, consider Dijkstra's algorithm.",
+          "task": "Remove the edge from Hall to Library. Print the new distance to Library and show 'Unreachable' for Hostel, an isolated stop.",
+          "hint": "Replace Hall's neighbour list with an empty list. Use get for destinations that might be missing.",
+          "solution": "routes[\"Hall\"] = []\nd = hops(routes, \"Gate\")\nprint(d[\"Library\"])  # 3\nprint(d.get(\"Hostel\", \"Unreachable\"))",
+          "quiz": {
+            "question": "Two stops point to each other. Which step keeps the search finite?",
+            "options": [
+              "Mark a stop when first added",
+              "Reverse the queue",
+              "Sort the stop names"
+            ],
+            "answer": 0,
+            "why": "Recording each stop before enqueueing it again prevents repeated visits, including cycles."
+          },
+          "interview": {
+            "q": "How would you return the actual route?",
+            "a": "I would store each new stop's predecessor, then trace backwards and reverse the path. With adjacency lists, the search takes O(V + E) time for V vertices and E edges."
+          },
+          "resource": {
+            "title": "Runestone · Breadth-first search",
+            "url": "https://runestone.academy/ns/books/published/pythonds3/Graphs/ImplementingBreadthFirstSearch.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Design and release a reliable service",
+      "lessons": [
+        {
+          "title": "Design a booking API",
+          "minutes": 25,
+          "skills": [
+            "REST APIs",
+            "HTTP",
+            "JSON",
+            "Python"
+          ],
+          "why": "A student checks available seats on a phone while the same information appears on the club website. Both need the same answer from the same service.",
+          "explain": [
+            "An API is an agreement about requests and replies. In HTTP, a client sends a method and a path. GET /events/7 asks to read event 7. POST /events/7/bookings asks the server to create a booking. The server handles the rules.",
+            "An HTTP response includes a numeric status and may include a body. JSON is a text format for exchanging structured values. A JSON object resembles a Python dictionary, but JSON object keys are strings and its Boolean literals are lowercase.",
+            "Agree on success and error responses before writing a screen. This small Python function simulates a read handler locally. A real server would pass in the event ID, check permissions where appropriate and send the status and JSON over HTTP."
+          ],
+          "example": {
+            "code": "import json\n\nevents = {7: {\"name\": \"Robotics\", \"left\": 0}}\n\ndef get_event(event_id):\n    if event_id not in events:\n        return 404, json.dumps({\"error\": \"Unknown event\"})\n    return 200, json.dumps(events[event_id])\n\nfor number in [7, 8]:\n    status, body = get_event(number)\n    print(status, body)",
+            "output": "200 {\"name\": \"Robotics\", \"left\": 0}\n404 {\"error\": \"Unknown event\"}",
+            "note": "Event 7 exists. Zero seats is valid information, so the reply succeeds. Event 8 has no matching resource."
+          },
+          "pitfall": "A read can go stale in seconds. Always check capacity again while making the booking, even if the screen showed a free seat.",
+          "task": "Add event 8, called Debate, with four seats. Call get_event(8), decode the JSON and print just the number of seats when successful.",
+          "hint": "json.loads converts JSON text back into Python values.",
+          "solution": "events[8] = {\"name\": \"Debate\", \"left\": 4}\nstatus, body = get_event(8)\nif status == 200:\n    print(json.loads(body)[\"left\"])  # 4",
+          "quiz": {
+            "question": "Which request should a browser be able to repeat without intentionally changing bookings?",
+            "options": [
+              "POST /bookings",
+              "GET /events/7",
+              "POST /events/7/cancellations"
+            ],
+            "answer": 1,
+            "why": "GET is designed for reading. A reservation endpoint should use a method intended to make changes."
+          },
+          "interview": {
+            "q": "How would you describe a booking conflict?",
+            "a": "I would return 409 Conflict if valid seats were claimed by someone else. Include a clear error code so the client can refresh the event and offer alternatives."
+          },
+          "resource": {
+            "title": "MDN · HTTP methods and their meaning",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
+          }
+        },
+        {
+          "title": "Protect the last seat",
+          "minutes": 33,
+          "skills": [
+            "SQLite",
+            "SQL",
+            "Transactions",
+            "Concurrency",
+            "System design"
+          ],
+          "why": "Two phones both show one remaining seat. Both students press Reserve. Moving one line of code into the database changes the outcome.",
+          "explain": [
+            "Requests can overlap in time. This is concurrency. If each request reads one seat before either writes, both could promise the last seat. The answer now depends on timing, a race condition.",
+            "Move the check and the subtraction into one conditional UPDATE. A transaction groups operations so they succeed together or roll back together. SQLite permits one writer at a time. After a successful write, the next writer checks the updated quantity.",
+            "The Python connection's with block commits on normal exit and rolls back when an exception escapes. Read rowcount to see if the condition matched. We run two calls in sequence to show the rule. Testing real contention requires separate connections to a shared database."
+          ],
+          "example": {
+            "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE event(id INTEGER PRIMARY KEY, left_n INTEGER CHECK(left_n >= 0))\")\ndb.execute(\"INSERT INTO event VALUES(7, 1)\")\ndb.commit()\n\ndef reserve(n):\n    if type(n) is not int or n < 1:\n        return False\n    with db:\n        cur = db.execute(\"\"\"UPDATE event SET left_n = left_n - ?\n                         WHERE id = 7 AND left_n >= ?\"\"\", (n, n))\n        return cur.rowcount == 1\n\nprint(reserve(1), reserve(1))\nprint(db.execute(\"SELECT left_n FROM event\").fetchone()[0])\ndb.close()",
+            "output": "True False\n0",
+            "note": "One row changes on the first call. Zero rows match on the second. An empty result here means our known event lacks capacity."
+          },
+          "pitfall": "A busy database can also raise an error. Treat storage failures separately so a temporary outage never appears as a sold-out event.",
+          "task": "Change the initial capacity to 3 and request quantities 2, 2 and 1. Predict each reply and the final number of seats.",
+          "hint": "A failed request leaves the previous count intact.",
+          "solution": "# Change the seed to VALUES(7, 3).\n# Replace the first print before closing the connection.\nprint(reserve(2), reserve(2), reserve(1))\n# True False True\n# The existing final query prints 0.",
+          "quiz": {
+            "question": "You must also insert a receipt. When should you commit?",
+            "options": [
+              "Before inserting the receipt",
+              "Immediately after reading capacity",
+              "After both writes succeed in one transaction"
+            ],
+            "answer": 2,
+            "why": "A failed receipt insert must undo the seat deduction. One transaction protects both changes."
+          },
+          "interview": {
+            "q": "Would a Python variable protect several server processes?",
+            "a": "Each process has its own memory. I would enforce the shared rule in the database and test with independent clients hitting the last seat."
+          },
+          "resource": {
+            "title": "SQLite · Transactions and concurrent writers",
+            "url": "https://www.sqlite.org/lang_transaction.html"
+          }
+        },
+        {
+          "title": "Handle a double tap",
+          "minutes": 28,
+          "skills": [
+            "System design",
+            "APIs",
+            "Idempotency",
+            "Python"
+          ],
+          "why": "A student books a seat while the bus passes through a tunnel. The reply disappears. Should the next tap create a second booking?",
+          "explain": [
+            "A timeout means a reply failed to arrive in time. The first write may already have succeeded. A request is idempotent when repeating the same intended operation leaves the same effect as doing it once.",
+            "Generate a unique request key for each new booking attempt. Keep the same key when retrying that attempt. Scope it to the authenticated user and keep the original data plus the receipt. If the payload changes under the same key, return a conflict.",
+            "Use this dictionary to trace the rule in a single process. In production, use a durable unique key and store the result in the same transaction as the booking. That prevents two workers accepting the same key and keeps the receipt after a restart."
+          ],
+          "example": {
+            "code": "receipts = {}\n\ndef book(user, key, event, seats):\n    token = (user, key)\n    payload = (event, seats)\n    if token in receipts:\n        previous, receipt = receipts[token]\n        if previous != payload:\n            return \"Conflict\"\n        return receipt\n    receipt = f\"R{len(receipts) + 1}\"\n    receipts[token] = (payload, receipt)\n    return receipt\n\nprint(book(\"A\", \"k1\", 7, 1))\nprint(book(\"A\", \"k1\", 7, 1))\nprint(book(\"A\", \"k1\", 7, 2))",
+            "output": "R1\nR1\nConflict",
+            "note": "The second call finds its original receipt. The third reuses a key for a different quantity. This simulation focuses only on duplicate handling."
+          },
+          "pitfall": "Generating a fresh key after each timeout defeats deduplication. Save the key until the client knows the outcome or the documented retry window expires.",
+          "task": "Continue the example. A second user B uses k1 for one seat at event 7. A deliberately creates a second booking using k2. Print both receipts and the record count.",
+          "hint": "The lookup key contains both the user and the request key.",
+          "solution": "print(book(\"B\", \"k1\", 7, 1))  # R2\nprint(book(\"A\", \"k2\", 7, 1))  # R3\nprint(len(receipts))  # 3",
+          "quiz": {
+            "question": "Which response should stop an unchanged retry immediately?",
+            "options": [
+              "An explicit error that seats must be positive",
+              "A temporary service outage",
+              "A lost reply"
+            ],
+            "answer": 0,
+            "why": "An invalid quantity needs correction. Temporary failures or lost replies may justify a limited retry with the same key and a delay."
+          },
+          "interview": {
+            "q": "What else would you store?",
+            "a": "I would record creation time, user scope, a stable representation of the request and a minimal result. I would document retention so clients know how long retries remain safe."
+          },
+          "resource": {
+            "title": "AWS · Idempotent operations",
+            "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel04-bp04.html"
+          }
+        },
+        {
+          "title": "Decide when to roll back",
+          "minutes": 27,
+          "skills": [
+            "CI/CD",
+            "Monitoring",
+            "Software testing",
+            "Reliability"
+          ],
+          "why": "The booking tests all pass. A new release still fails on some phones. How can you discover the issue before the entire campus sees it?",
+          "explain": [
+            "Continuous integration runs checks on each change. For this project, run input tests, a real SQLite read and write test, and a retry scenario. Build one version from the tested code and identify it with its Git commit.",
+            "A canary release gives a small, representative group the new version first. Keep another group on the previous version during the same period. Compare the fraction of failed requests and slow responses. Include a business check such as duplicate receipts.",
+            "Set a decision rule beforehand. For this exercise, wait for 100 requests per group. Roll back when the new failure rate exceeds the old one by more than two percentage points. Real releases need a sample size and threshold suited to their traffic."
+          ],
+          "example": {
+            "code": "def decision(old, new):\n    old_errors, old_total = old\n    new_errors, new_total = new\n    if min(old_total, new_total) < 100:\n        return \"Wait\"\n    gap = 100 * (new_errors * old_total - old_errors * new_total)\n    if gap > 2 * old_total * new_total:\n        return \"Roll back\"\n    return \"Continue monitoring\"\n\nprint(decision((10, 1000), (5, 100)))\nprint(decision((10, 1000), (1, 30)))",
+            "output": "Roll back\nWait",
+            "note": "The old rate is 1% and the new rate is 5%. The gap is four percentage points. Multiplying both sides by the request totals compares integers exactly. The second sample is too small for this rule."
+          },
+          "pitfall": "Fewer absolute errors can hide a higher failure rate. Compare rates over similar traffic and keep a separate emergency stop for data loss.",
+          "task": "Compare 10 failures in 1,000 old requests with 3 and then 4 failures in 100 new requests. Test the exact boundary.",
+          "hint": "The threshold says more than two percentage points. Equality is allowed.",
+          "solution": "print(decision((10, 1000), (3, 100)))  # Continue monitoring\nprint(decision((10, 1000), (4, 100)))  # Roll back",
+          "quiz": {
+            "question": "The new version deletes a column that the old version reads. Which plan preserves rollback?",
+            "options": [
+              "Delete it before release",
+              "Keep it until older versions are retired",
+              "Skip the canary"
+            ],
+            "answer": 1,
+            "why": "Keep storage compatible during deployment. Remove old fields only once rollback no longer needs them."
+          },
+          "interview": {
+            "q": "What would you do after rolling back?",
+            "a": "Verify service recovery, check affected bookings, document a timeline and add regression coverage. Then repeat a small rollout with the fix."
+          },
+          "resource": {
+            "title": "Google SRE Workbook · Canary releases",
+            "url": "https://sre.google/workbook/canarying-releases/"
+          }
+        }
+      ]
+    }
+  ],
+  "project": {
+    "title": "Last Seat · Campus booking desk",
+    "brief": "Build a Python and SQLite booking desk for two student workshops. A student can list events, reserve seats, retry a lost reply and retrieve a receipt after restarting the program. Use only fictional IDs, a local database and the Python standard library. Allow four to six hours across several sessions.",
+    "steps": [
+      "Download the starter and run py project.py on Windows or python3 project.py on macOS or Linux. It prints two fictional workshops. Sketch the student journey and commit the working starter with Git.",
+      "Implement reserve. Check that seats is an integer from 1 to 4. Look up the student and request key before touching inventory. An identical retry returns the existing receipt. A changed payload raises ValueError.",
+      "Deduct inventory using a conditional SQL UPDATE. Insert the receipt inside the same transaction and return its generated ID. On failure, let the exception leave the transaction so partial changes roll back.",
+      "Add a small command-line menu to list events, reserve seats and retrieve a student's own receipts. For the local demo use fictional IDs. Document why an internet service would need real authentication.",
+      "Call check_contract() after implementing reserve. Add tests for invalid input and simulated insert failure. Use separate connections to try booking the final seat at the same time in a disposable database.",
+      "Write a README with setup, test commands, sample output, a short explanation of your transaction and one limitation. Add a sample HTTP request and reply, plus a release check. Record a two-minute demo of a lost reply and a safe retry."
+    ],
+    "rubric": [
+      "Someone else can run the demo and tests from the README using Python 3 with no paid tools.",
+      "A failed or oversized booking leaves both the seat count and receipt count unchanged.",
+      "An identical retry returns the same receipt after reopening the database. A changed request with the same key fails.",
+      "Two clients trying to take the last seat yield one confirmed receipt and no negative inventory.",
+      "The demo explains one trade-off, shows evidence from tests and names a measurable rollback condition."
+    ],
+    "starter": "\"\"\"Last Seat. Python 3, standard library only. All IDs are fictional.\"\"\"\nimport sqlite3\nfrom contextlib import closing\n\nSEED = [(7, \"Robotics\", 3), (8, \"Street photography\", 1)]\n\n\ndef connect(path=\":memory:\"):\n    db = sqlite3.connect(path, timeout=5)\n    db.execute(\"PRAGMA foreign_keys = ON\")\n    with db:\n        db.execute(\"\"\"CREATE TABLE IF NOT EXISTS event(\n            id INTEGER PRIMARY KEY,\n            name TEXT NOT NULL,\n            left_n INTEGER NOT NULL CHECK(left_n >= 0)\n        )\"\"\")\n        db.execute(\"\"\"CREATE TABLE IF NOT EXISTS receipt(\n            id INTEGER PRIMARY KEY,\n            student TEXT NOT NULL,\n            request_key TEXT NOT NULL,\n            event_id INTEGER NOT NULL REFERENCES event(id),\n            seats INTEGER NOT NULL CHECK(seats BETWEEN 1 AND 4),\n            UNIQUE(student, request_key)\n        )\"\"\")\n        db.executemany(\"INSERT OR IGNORE INTO event VALUES(?, ?, ?)\", SEED)\n    return db\n\n\ndef available(db, event_id):\n    row = db.execute(\"SELECT left_n FROM event WHERE id=?\", (event_id,)).fetchone()\n    return row[0] if row else None\n\n\ndef reserve(db, student, request_key, event_id, seats):\n    \"\"\"Return an integer receipt ID or raise ValueError for rejected requests.\"\"\"\n    # TODO 1. Validate user inputs. A bool should fail an integer seat check.\n    # TODO 2. Use 'with db:' and db.execute(\"BEGIN IMMEDIATE\") before lookup.\n    # This obtains permission to write before performing the duplicate check.\n    # TODO 3. Find an existing receipt by (student, request_key).\n    # Reuse the ID only when event_id and seats both match.\n    # TODO 4. Atomically decrement available seats if enough remain.\n    # TODO 5. Insert a receipt, then return the insert cursor's lastrowid.\n    # Let exceptions escape the with block for automatic rollback.\n    raise NotImplementedError(\"Finish reserve\")\n\n\ndef check_contract():\n    # Deliberately use a fresh in-memory database for every test run.\n    with closing(connect()) as db:\n        first = reserve(db, \"S1\", \"a\", 7, 2)\n        assert isinstance(first, int)\n        assert reserve(db, \"S1\", \"a\", 7, 2) == first\n        assert available(db, 7) == 1\n        for args in [(\"S1\", \"a\", 7, 1), (\"S2\", \"b\", 7, 2)]:\n            try:\n                reserve(db, *args)\n            except ValueError:\n                pass\n            else:\n                raise AssertionError(\"Expected a rejected booking\")\n        assert available(db, 7) == 1\n        assert db.execute(\"SELECT COUNT(*) FROM receipt\").fetchone()[0] == 1\n        assert reserve(db, \"S2\", \"c\", 7, 1) != first\n        assert available(db, 7) == 0\n        print(\"Core booking checks passed\")\n\n\nif __name__ == \"__main__\":\n    with closing(connect(\"campus.db\")) as db:\n        for event_id, name, left in db.execute(\"SELECT * FROM event ORDER BY id\"):\n            print(f\"{event_id}  {name}  {left} seats left\")\n        # TODO 6. Build the command-line menu here.\n    # Uncomment after implementing reserve, then add edge-case tests.\n    # check_contract()\n",
+    "filename": "project.py"
+  }
+}

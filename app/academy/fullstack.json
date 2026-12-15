@@ -1,0 +1,725 @@
+{
+  "modules": [
+    {
+      "title": "Build the browser interface",
+      "lessons": [
+        {
+          "title": "Build a canteen order form",
+          "minutes": 20,
+          "skills": [
+            "HTML",
+            "HTTP",
+            "Accessibility"
+          ],
+          "why": "You have seven minutes before class. Can you order two idlis without guessing which box takes the quantity?",
+          "explain": [
+            "A browser asks a server for a page using HTTP, a set of rules for messages. GET reads a resource. A response carries a status such as 200 for success and a body such as HTML. You can also open a local HTML file directly to practise.",
+            "HTML tags describe the purpose of content. A heading names the page. A form groups controls. Match a label’s for value to the input’s id so tapping the text focuses the field. The name becomes the key sent with the value.",
+            "Save the example as index.html and open it. Enter 2. Press Tab, then Enter on the button. With GET and no action, the browser asks for the same page with the quantity in the address. No real order is created."
+          ],
+          "example": {
+            "code": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Campus Canteen</title>\n<h1>Idli counter</h1>\n<form method=\"get\">\n  <label for=\"qty\">Number of idlis</label>\n  <input id=\"qty\" type=\"number\" name=\"count\"\n         required min=\"1\" max=\"5\">\n  <button>Preview order</button>\n</form>\n</html>",
+            "output": "Address ends in index.html?count=2",
+            "note": "Try 6 next. The browser blocks the submission because max is 5. The server will need its own checks too."
+          },
+          "pitfall": "A placeholder disappears while typing. Keep a visible label so the user can reread the question.",
+          "task": "Add a required pickup counter before the button. Allow A or B. Predict the query for three idlis at B.",
+          "hint": "Use a select with name=\"counter\" and an option for each choice.",
+          "solution": "<label for=\"desk\">Pickup counter</label>\n<select id=\"desk\" name=\"counter\" required>\n  <option>A</option><option>B</option>\n</select>\nResult with B selected: ?count=3&counter=B",
+          "quiz": {
+            "question": "A control has id=\"cup\" and name=\"tea\". Which key appears in the submitted data?",
+            "options": [
+              "cup",
+              "tea",
+              "Both cup and tea"
+            ],
+            "answer": 1,
+            "why": "The label uses cup to find the field. The form uses tea to identify its value."
+          },
+          "interview": {
+            "q": "Would you use GET to place the final order?",
+            "a": "I’d use GET for a preview and POST to create the order. Refreshing a preview should never make the kitchen cook another plate."
+          },
+          "resource": {
+            "title": "MDN · Your first form",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Your_first_form"
+          }
+        },
+        {
+          "title": "Lay out a menu on any screen",
+          "minutes": 25,
+          "skills": [
+            "CSS",
+            "Tailwind CSS",
+            "Responsive design"
+          ],
+          "why": "A menu looks fine on your laptop. A friend opens it on a phone and the order button vanishes off the edge.",
+          "explain": [
+            "CSS rules pair a selector with a set of visual choices. A dot targets a class. A grid lays children in tracks. Begin with one column so each dish fills the available width on a small screen.",
+            "The browser adds padding and borders around a content box. Use border-box to include both inside a chosen width. A rem follows the root font size. At the common default of 16 pixels, 48rem works out to 768 pixels.",
+            "Put the example inside the earlier page before the form. Shrink and expand the window. In a project with Tailwind configured, class=\"grid grid-cols-1 gap-4 md:grid-cols-2\" expresses the same grid with its default theme. Plain HTML needs the CSS below."
+          ],
+          "example": {
+            "code": "<style>\n  * { box-sizing: border-box; }\n  .menu {\n    display: grid;\n    gap: 1rem;\n    grid-template-columns: 1fr;\n  }\n  .menu article { padding: 1rem; background: #def7e9; }\n  @media (min-width: 48rem) {\n    .menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n</style>\n<section class=\"menu\">\n  <article>Idli · ₹15</article>\n  <article>Dosa · ₹40</article>\n</section>",
+            "output": "At 360px the cards stack. At 900px they sit side by side with default font settings.",
+            "note": "1fr takes a share of the remaining space. The gap is taken out before two equal shares are calculated."
+          },
+          "pitfall": "Tailwind’s md prefix starts at its breakpoint and continues upward. Put the phone layout on unprefixed classes.",
+          "task": "Add a third dish for ₹25 and use three equal columns from 64rem. Preserve the smaller layouts.",
+          "hint": "Put a second media rule after the first one.",
+          "solution": "Add <article>Poha · ₹25</article> inside the section.\nAdd this at the end of the style block.\n@media (min-width: 64rem) {\n  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n}\nTailwind equivalent for the extra rule is lg:grid-cols-3.",
+          "quiz": {
+            "question": "A grid has 700px of inner width, two equal columns and a 20px gap. How wide is each column?",
+            "options": [
+              "350px",
+              "330px",
+              "340px"
+            ],
+            "answer": 2,
+            "why": "Subtract one 20px gap from 700px. Split the remaining 680px into two equal 340px columns."
+          },
+          "interview": {
+            "q": "How do you choose a breakpoint?",
+            "a": "I resize the page until the content starts to crowd or stretch. I test longer dish names and larger text before choosing where the layout changes."
+          },
+          "resource": {
+            "title": "Tailwind · Responsive design",
+            "url": "https://tailwindcss.com/docs/responsive-design"
+          }
+        },
+        {
+          "title": "Calculate an order in JavaScript",
+          "minutes": 25,
+          "skills": [
+            "JavaScript",
+            "Functions",
+            "Arrays"
+          ],
+          "why": "Your friend ordered two idlis and a dosa. The bill reads 3040. The cashier seems unusually happy.",
+          "explain": [
+            "JavaScript gives the page behaviour. Open the browser’s developer tools on your own local page and type this example into Console. A number supports arithmetic. Quoted text is a string and adding strings joins them together.",
+            "An array is an ordered list in square brackets. Each object inside stores named values. The first object is cart[0]. Its price is cart[0].price. A const binding keeps the same reference. A let binding can be reassigned as the total grows.",
+            "A function names a repeatable calculation. Calling bill(cart) gives the function a list called lines. The loop visits each line once. Return sends the final value back. Here all prices are whole rupees. Use integer paise when prices include fractions."
+          ],
+          "example": {
+            "code": "const cart = [\n  { dish: \"Idli\", price: 15, qty: 2 },\n  { dish: \"Dosa\", price: 40, qty: 1 }\n];\n\nfunction bill(lines) {\n  let total = 0;\n  for (const line of lines) {\n    total = total + line.price * line.qty;\n  }\n  return total;\n}\n\nconsole.log(bill(cart));",
+            "output": "70",
+            "note": "The first line adds 30. The second adds 40 to the running total. An empty list leaves the starting value at zero."
+          },
+          "pitfall": "Form values often arrive as strings. \"30\" + \"40\" gives \"3040\". Convert and validate each number before doing money calculations.",
+          "task": "Add two teas priced at ₹10 each. Then apply a ₹5 discount only when the subtotal reaches ₹80. Check the original cart too.",
+          "hint": "Copy the array with [...cart, extra]. An if statement runs its block when the condition is true.",
+          "solution": "function payable(lines) {\n  const subtotal = bill(lines);\n  if (subtotal >= 80) return subtotal - 5;\n  return subtotal;\n}\nconst extra = { dish: \"Tea\", price: 10, qty: 2 };\nconsole.log(payable([...cart, extra])); // 85\nconsole.log(payable(cart)); // 70",
+          "quiz": {
+            "question": "A single line has price 40 and qty 2. What does payable return?",
+            "options": [
+              "75",
+              "80",
+              "70"
+            ],
+            "answer": 0,
+            "why": "The subtotal is exactly 80. The >= condition includes that amount, so one discount takes it to 75."
+          },
+          "interview": {
+            "q": "Why keep bill separate from the page?",
+            "a": "I can test the calculation with plain objects and reuse it in a preview. The server still looks up approved prices when an order arrives."
+          },
+          "resource": {
+            "title": "MDN · Arrays",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Arrays"
+          }
+        },
+        {
+          "title": "Make the preview respond",
+          "minutes": 25,
+          "skills": [
+            "JavaScript",
+            "DOM",
+            "Events"
+          ],
+          "why": "Can the customer see the price immediately after pressing Preview, even if the canteen Wi-Fi is down?",
+          "explain": [
+            "The browser turns an HTML page into a tree of objects called the DOM. JavaScript can find a node with querySelector. A selector starting with # finds an id. An event tells your code that something happened.",
+            "Use the form from lesson one. Place this example after the closing form tag, before the closing html tag. At that point the browser has already created the fields, so the script can find them.",
+            "A form emits submit after its built-in checks pass. A listener runs in response. Calling preventDefault stops this particular submission from navigating away. The output element holds the result and aria-live asks assistive technology to announce updates."
+          ],
+          "example": {
+            "code": "<output id=\"price\" aria-live=\"polite\"></output>\n<script>\n  const form = document.querySelector(\"form\");\n  const qty = document.querySelector(\"#qty\");\n  const price = document.querySelector(\"#price\");\n\n  form.addEventListener(\"submit\", event => {\n    event.preventDefault();\n    const count = qty.valueAsNumber;\n    price.textContent = \"Total ₹\" + count * 15;\n  });\n</script>",
+            "output": "Enter 3 and press Enter. The page shows Total ₹45.",
+            "note": "The arrow function waits until submission to read the quantity. Multiplication happens before the string is joined with the result."
+          },
+          "pitfall": "Listening for a mouse click on a decorative icon misses other ways to submit. Use a real button inside the form and listen on the form.",
+          "task": "Clear the previous total as soon as the quantity changes. Show the words Preview again instead. Leave the submit handler in place.",
+          "hint": "An input event fires as the field changes. Reuse the existing qty and price variables.",
+          "solution": "Add inside the script after the submit listener.\nqty.addEventListener(\"input\", () => {\n  price.textContent = \"Preview again\";\n});\nSubmit 3, edit to 4, then submit again.\nTotal ₹45 → Preview again → Total ₹60",
+          "quiz": {
+            "question": "The preview always uses the quantity from the first page load. Which value should move into the listener?",
+            "options": [
+              "The fixed price per idli",
+              "The quantity read from the input",
+              "The selector for the form"
+            ],
+            "answer": 1,
+            "why": "A saved number is a snapshot. Read the current value from the same field each time the user submits."
+          },
+          "interview": {
+            "q": "How would you show a customer’s note safely?",
+            "a": "For plain words I set textContent so the browser treats them as text. I keep customer text out of HTML strings."
+          },
+          "resource": {
+            "title": "MDN · Introduction to events",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Build an interactive menu",
+      "lessons": [
+        {
+          "title": "Handle slow and failed requests",
+          "minutes": 25,
+          "skills": [
+            "JavaScript",
+            "Fetch API",
+            "Async/await"
+          ],
+          "why": "You tap Refresh and see an empty menu. Did the kitchen sell out, or did the connection fail?",
+          "explain": [
+            "An API is a contract for exchanging information. Our menu endpoint promises JSON, a text format for values, lists and objects. The browser’s fetch function starts a request and returns a promise, a value whose result arrives later.",
+            "Inside an async function, await pauses that function until a promise settles. The browser can still respond to clicks. A server can send an error response such as 503 while the network connection itself works. Check response.ok before reading the body.",
+            "Run this offline example in your browser console. The sample function returns a real Response object without contacting a server. Later a local API can replace sample with fetch. Try both versions of the status to see the difference."
+          ],
+          "example": {
+            "code": "async function sample() {\n  return Response.json([{ name: \"Dosa\" }], { status: 200 });\n}\n\nasync function menu(request) {\n  console.log(\"Loading…\");\n  try {\n    const response = await request(\"/menu\");\n    if (!response.ok) return \"HTTP \" + response.status;\n    const dishes = await response.json();\n    if (!Array.isArray(dishes)) return \"Unexpected menu\";\n    if (dishes.length === 0) return \"Sold out\";\n    return dishes.map(dish => dish.name).join(\", \");\n  } catch {\n    return \"Menu unavailable. Try again.\";\n  }\n}\n\nmenu(sample).then(console.log);",
+            "output": "Loading…\nDosa",
+            "note": "The first wait obtains the response. The second reads JSON. map transforms each dish into its name. then passes the result to console.log."
+          },
+          "pitfall": "An old request may finish after a new one. Cancel the old request or ignore its result when the user changes counters.",
+          "task": "Use the same menu function to simulate a successful empty list, then an unavailable server with status 503. Predict both results.",
+          "hint": "Pass a different async function to menu each time.",
+          "solution": "menu(async () => Response.json([])).then(console.log);\n// Sold out\nmenu(async () => Response.json([], {status: 503})).then(console.log);\n// HTTP 503\nBoth calls also log Loading…",
+          "quiz": {
+            "question": "A server returns HTTP 404 with a valid JSON body. What does menu return?",
+            "options": [
+              "Sold out",
+              "Menu unavailable. Try again.",
+              "HTTP 404"
+            ],
+            "answer": 2,
+            "why": "fetch can resolve with a 404 response. The status check runs before JSON parsing and returns the HTTP message."
+          },
+          "interview": {
+            "q": "How would you debug a blank menu?",
+            "a": "I’d check the browser’s Network panel for the request, status and response body. Then I’d check whether the UI represents a successful empty array differently from a failed request."
+          },
+          "resource": {
+            "title": "MDN · Using Fetch",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+          }
+        },
+        {
+          "title": "Check data at the boundary",
+          "minutes": 25,
+          "skills": [
+            "TypeScript",
+            "Validation",
+            "Type narrowing"
+          ],
+          "why": "Someone updates a menu spreadsheet and the price comes back as the word free. How can your program catch it before calculating a bill?",
+          "explain": [
+            "TypeScript checks JavaScript code before it runs. Adding : number says a value should be numeric. A type alias names a shape. In a function signature, the type after the closing parenthesis describes what the function returns.",
+            "Types are removed when code becomes JavaScript. Data from a file or network still needs checks at runtime. Start with unknown so TypeScript asks you to establish what you received before doing arithmetic.",
+            "Try this in the free TypeScript Playground at typescriptlang.org/play with strict checking. A guard is a condition that rules out a bad value. Each early return leaves fewer possibilities. TypeScript follows those checks through the function."
+          ],
+          "example": {
+            "code": "type Order = { qty: number };\n\nfunction parseQty(raw: unknown): Order | null {\n  if (typeof raw !== \"number\") return null;\n  if (!Number.isInteger(raw)) return null;\n  if (raw < 1 || raw > 5) return null;\n  return { qty: raw };\n}\n\nconst order = parseQty(3);\nif (order !== null) console.log(order.qty * 15);\nconsole.log(parseQty(\"3\"));\nconsole.log(parseQty(1.5));",
+            "output": "45\nnull\nnull",
+            "note": "The union Order | null allows a valid order or an explicit failure. The caller checks for failure before reading qty."
+          },
+          "pitfall": "Writing raw as Order only tells the checker to trust you. It adds no validation at runtime. Validate real data before using it.",
+          "task": "Write parseCounter for an unknown value. Accept exactly the strings A and B and return null for every other value. Check B, b and 1.",
+          "hint": "Literal types let you list the two allowed strings. The || operator means either condition can pass.",
+          "solution": "function parseCounter(raw: unknown): \"A\" | \"B\" | null {\n  if (raw === \"A\" || raw === \"B\") return raw;\n  return null;\n}\nconsole.log(parseCounter(\"B\"), parseCounter(\"b\"), parseCounter(1));\n// B null null",
+          "quiz": {
+            "question": "Which incoming value passes parseQty as written?",
+            "options": [
+              "5",
+              "The string \"5\"",
+              "5.1"
+            ],
+            "answer": 0,
+            "why": "Five is an integer at the upper boundary. A string has the wrong type. A fraction fails the integer check."
+          },
+          "interview": {
+            "q": "Where do you use unknown?",
+            "a": "I use it at a boundary where a value might have any shape. I check its type, structure and business limits before passing it to code that expects an order."
+          },
+          "resource": {
+            "title": "TypeScript Handbook · Narrowing",
+            "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+          }
+        },
+        {
+          "title": "Give a React component memory",
+          "minutes": 30,
+          "skills": [
+            "React",
+            "JSX",
+            "State"
+          ],
+          "why": "If Dosa and Idli share the same Add button design, why should adding an idli ever change the dosa count?",
+          "explain": [
+            "React builds screens from components, functions that describe part of the interface. JSX is HTML-like syntax inside JavaScript. Braces insert expressions. A parent supplies inputs called props. The component keeps changing local values in state.",
+            "To run this and the next lesson, install the current Node.js LTS and open a terminal. Run npx create-next-app@latest canteen --yes, then cd canteen and npm run dev. Open the local address it prints. Replace app/page.tsx or src/app/page.tsx with the example.",
+            "useState(0) returns the current count and a setter. Calling the setter queues a new render. The function inside the setter receives the pending count. Each copy of Counter keeps its own state while it stays mounted at the same place."
+          ],
+          "example": {
+            "code": "\"use client\";\nimport { useState } from \"react\";\n\nfunction Counter({ name }: { name: string }) {\n  const [qty, setQty] = useState(0);\n  return (\n    <button onClick={() => setQty(n => n + 1)}>\n      {name} · {qty}\n    </button>\n  );\n}\n\nexport default function Page() {\n  return <main>\n    <Counter name=\"Idli\" />\n    <Counter name=\"Dosa\" />\n  </main>;\n}",
+            "output": "Click Idli twice and Dosa once.\nIdli · 2     Dosa · 1",
+            "note": "React calls the relevant component again with new state. The JSX uses the new number without a manual querySelector."
+          },
+          "pitfall": "Calling setQty during rendering can cause repeated renders. Pass an event handler to onClick so the change waits for a click.",
+          "task": "Limit each dish to five. Disable the button when it reaches five and protect the update itself from exceeding the limit.",
+          "hint": "Math.min returns the smaller of two numbers. The disabled prop takes a boolean.",
+          "solution": "<button disabled={qty >= 5}\n        onClick={() => setQty(n => Math.min(5, n + 1))}>\n  {name} · {qty}\n</button>\nThe fifth click shows 5 and disables that button.",
+          "quiz": {
+            "question": "Starting from 1, the same handler calls setQty(n => n + 1) twice. What does the next render show?",
+            "options": [
+              "1",
+              "3",
+              "2"
+            ],
+            "answer": 1,
+            "why": "The first updater produces 2. The second receives that pending value and produces 3."
+          },
+          "interview": {
+            "q": "Where would you store a shared cart total?",
+            "a": "I’d move both counts into their closest common parent. The total can be calculated from those counts during rendering, so it never needs a separate copy in state."
+          },
+          "resource": {
+            "title": "React · State as a component’s memory",
+            "url": "https://react.dev/learn/state-a-components-memory"
+          }
+        },
+        {
+          "title": "Split server and browser work",
+          "minutes": 30,
+          "skills": [
+            "Next.js",
+            "React",
+            "Server Components"
+          ],
+          "why": "A student can inspect everything sent to their browser. Which parts of the canteen app should ever reach that device?",
+          "explain": [
+            "In the Next.js App Router, a folder defines a route segment and page.tsx defines its screen. app/page.tsx serves the root. app/menu/page.tsx serves /menu. Pages are Server Components by default and can read server-side data.",
+            "Small interactive components need a client boundary. The directive \"use client\" marks the entry to that part of the component tree. Keep clicks and local state there. The server can send plain values such as a dish name and price as props.",
+            "In your canteen project, create two adjacent files under app/menu or src/app/menu. Save the indicated sections separately. The example stands in for a database row containing a public price and a private cost. Visit /menu."
+          ],
+          "example": {
+            "code": "// page.tsx\nimport Add from \"./Add\";\n\nexport default function Menu() {\n  const dish = { name: \"Dosa\", price: 40, cost: 23 };\n  return <main>\n    <h1>{dish.name}</h1>\n    <Add price={dish.price} />\n  </main>;\n}\n\n// Add.tsx\n\"use client\";\nimport { useState } from \"react\";\n\nexport default function Add({ price }: { price: number }) {\n  const [qty, setQty] = useState(0);\n  return <button onClick={() => setQty(n => n + 1)}>\n    Add one · ₹{qty * price}\n  </button>;\n}",
+            "output": "Dosa\nAfter two clicks the button reads Add one · ₹80.",
+            "note": "Only the price is passed to Add. The title appears in the rendered page. The cost stays in the server code."
+          },
+          "pitfall": "Passing the entire dish object to a Client Component exposes extra fields even if the screen never displays them. Select only public fields.",
+          "task": "Add a Reset button inside Add so three clicks followed by Reset show ₹0. Keep the page on the server.",
+          "hint": "Wrap the two buttons in a div and call setQty(0) from the second one.",
+          "solution": "return <div>\n  <button onClick={() => setQty(n => n + 1)}>\n    Add one · ₹{qty * price}\n  </button>\n  <button onClick={() => setQty(0)}>Reset</button>\n</div>;\n₹120 becomes ₹0.",
+          "quiz": {
+            "question": "The kitchen adds a private supplier token. Where should the menu query that uses it live?",
+            "options": [
+              "In the Add click handler",
+              "In a public environment variable",
+              "In server-only code"
+            ],
+            "answer": 2,
+            "why": "Browser code and props are visible to the visitor. Read private configuration on the server and return just the public result."
+          },
+          "interview": {
+            "q": "Why keep a client boundary small?",
+            "a": "It limits the JavaScript the browser needs for interaction. I can render stable headings and product information on the server and keep only the controls interactive."
+          },
+          "resource": {
+            "title": "Next.js · Server and Client Components",
+            "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Connect the kitchen and database",
+      "lessons": [
+        {
+          "title": "Build a local Node API",
+          "minutes": 30,
+          "skills": [
+            "Node.js",
+            "REST API",
+            "HTTP",
+            "Validation"
+          ],
+          "why": "A preview in the browser says ₹1 for five idlis. What price should the kitchen trust?",
+          "explain": [
+            "Node.js runs JavaScript outside the browser. Its built-in HTTP module can listen for requests. A route combines a method and a path. Here GET /quote calculates an amount without changing any order.",
+            "Save this separate example as quote.mjs and run node quote.mjs. Open http://127.0.0.1:3100/quote?qty=3 in your browser. The loopback address makes this a local exercise. Stop it with Ctrl+C when finished.",
+            "URL separates the path from its query parameters. The parameter arrives as text. Accept a single digit from 1 to 5 before converting. The response status describes the outcome and the content type tells the client how to read the body."
+          ],
+          "example": {
+            "code": "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  function send(status, data) {\n    res.writeHead(status, { \"Content-Type\": \"application/json\" });\n    res.end(JSON.stringify(data));\n  }\n  const url = new URL(req.url, \"http://127.0.0.1:3100\");\n  if (url.pathname !== \"/quote\") return send(404, {error:\"Route\"});\n  if (req.method !== \"GET\") {\n    res.setHeader(\"Allow\", \"GET\");\n    return send(405, {error:\"Method\"});\n  }\n  const q = url.searchParams.get(\"qty\");\n  if (!/^[1-5]$/.test(q ?? \"\")) return send(400, {error:\"Quantity\"});\n  send(200, {rupees: Number(q) * 15});\n}).listen(3100, \"127.0.0.1\");",
+            "output": "/quote?qty=3 → 200 {\"rupees\":45}\n/quote?qty=0 → 400 {\"error\":\"Quantity\"}",
+            "note": "The regular expression checks the whole string. The server owns the unit price. Adding &price=1 leaves the calculated total unchanged."
+          },
+          "pitfall": "Validating just the visible form leaves other clients unchecked. Repeat the business rules on every route that accepts input.",
+          "task": "Reject repeated quantity values such as ?qty=2&qty=4. Make a request with one quantity and another with two.",
+          "hint": "getAll returns every value for the key. Check its length before reading the first.",
+          "solution": "Replace the const q line with these lines.\nconst values = url.searchParams.getAll(\"qty\");\nif (values.length !== 1) return send(400, {error:\"One quantity required\"});\nconst q = values[0];\n// qty=2 → 200 and ₹30. qty=2&qty=4 → 400.",
+          "quiz": {
+            "question": "Which status does the original server send for GET /quote?qty=3.5?",
+            "options": [
+              "400",
+              "404",
+              "405"
+            ],
+            "answer": 0,
+            "why": "The route and method match. The quantity fails the one-digit rule, so it is a bad request."
+          },
+          "interview": {
+            "q": "How would you create an order?",
+            "a": "I’d add POST /orders with a validated body and a trusted user identity. I’d calculate prices on the server and return 201 with an order ID after the data is saved."
+          },
+          "resource": {
+            "title": "Node.js · Anatomy of an HTTP transaction",
+            "url": "https://nodejs.org/learn/http/anatomy-of-an-http-transaction"
+          }
+        },
+        {
+          "title": "Store orders without losing history",
+          "minutes": 35,
+          "skills": [
+            "SQL",
+            "PostgreSQL",
+            "Database design",
+            "Joins"
+          ],
+          "why": "Idli goes up from ₹15 to ₹18. Yesterday’s receipt should still say ₹30 for two.",
+          "explain": [
+            "A relational table holds rows of one kind. A primary key identifies a row. A foreign key links it to a valid row elsewhere. For this exercise one order contains a single dish. A larger cart could split order headers and line items.",
+            "Install PostgreSQL locally or use an existing practice database. In an empty practice database open the SQL editor. Run the example once. Each CREATE TABLE defines columns and constraints. INSERT adds rows.",
+            "A JOIN pairs rows using the relationship after ON. Short names o and d keep the query readable. We store the sale price with the order so later menu changes leave the charged amount intact. Amounts are whole rupees here."
+          ],
+          "example": {
+            "code": "CREATE TABLE dishes (\n  id integer PRIMARY KEY, name text NOT NULL,\n  price integer NOT NULL CHECK (price >= 0),\n  stock integer NOT NULL CHECK (stock >= 0)\n);\nCREATE TABLE orders (\n  id integer PRIMARY KEY, owner_id integer NOT NULL,\n  dish_id integer NOT NULL REFERENCES dishes(id),\n  qty integer NOT NULL CHECK (qty BETWEEN 1 AND 5),\n  unit_price integer NOT NULL CHECK (unit_price >= 0)\n);\n\nINSERT INTO dishes VALUES (1, 'Idli', 18, 3), (2, 'Dosa', 40, 4);\nINSERT INTO orders VALUES (91, 7, 1, 2, 15);\n\nSELECT o.id, d.name, o.qty * o.unit_price AS paid\nFROM orders o JOIN dishes d ON d.id = o.dish_id;",
+            "output": "id | name | paid\n91 | Idli | 30",
+            "note": "Order 91 points to dish 1. The name comes from dishes while both numbers in the calculation come from orders."
+          },
+          "pitfall": "A join without the right relationship may multiply rows and inflate revenue. Check how many rows each order should produce.",
+          "task": "Show both dishes, including those with zero orders. Count orders per dish, ordered by dish id.",
+          "hint": "Start with dishes and LEFT JOIN orders. Count the non-null order IDs.",
+          "solution": "SELECT d.name, COUNT(o.id) AS order_count\nFROM dishes d LEFT JOIN orders o ON o.dish_id = d.id\nGROUP BY d.id, d.name\nORDER BY d.id;\nIdli 1\nDosa 0",
+          "quiz": {
+            "question": "Which constraint rejects an order for a dish that has never existed?",
+            "options": [
+              "The primary key on orders.id",
+              "The foreign key on orders.dish_id",
+              "The price check"
+            ],
+            "answer": 1,
+            "why": "A foreign key requires a matching dish row. Unique order IDs and valid amounts cannot establish that relationship."
+          },
+          "interview": {
+            "q": "Should the receipt always show the current dish name?",
+            "a": "If the business needs the original wording, I’d save a name snapshot at purchase too. The foreign key remains useful for analysing sales by dish."
+          },
+          "resource": {
+            "title": "PostgreSQL · Joins between tables",
+            "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+          }
+        },
+        {
+          "title": "Keep each receipt private",
+          "minutes": 25,
+          "skills": [
+            "Authentication",
+            "Authorization",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "why": "Asha and Rehan are both signed in. Only Asha should see her receipt. Where does that decision happen?",
+          "explain": [
+            "Authentication establishes who made a request. Authorization decides what that person may do. Use a maintained authentication library to verify the session on the server. A session is an ongoing association between a request and a signed-in account.",
+            "An order number from a URL identifies the requested receipt. Use a verified account ID to restrict which rows can be read. A hidden button helps navigation, while the server must enforce the actual access rule on every request.",
+            "Here is a server function for the previous tables. The caller provides a verified session or null, a validated integer orderId and a connected node-postgres client. Dollar placeholders bind values separately from the SQL instructions. Read through the three cases below."
+          ],
+          "example": {
+            "code": "async function receipt(db, session, orderId) {\n  if (!session?.userId) return { status: 401 };\n\n  const result = await db.query(\n    \"SELECT id, qty * unit_price AS paid FROM orders \" +\n    \"WHERE id = $1 AND owner_id = $2\",\n    [orderId, session.userId]\n  );\n  const row = result.rows[0];\n  if (!row) return { status: 404 };\n  return { status: 200, receipt: row };\n}",
+            "output": "Order 91 belongs to account 7.\nNo session → 401\nAccount 7 → 200, receipt {id: 91, paid: 30}\nAccount 9 → 404",
+            "note": "The same 404 covers both a missing row and a row outside the account. That policy avoids revealing someone else’s order history."
+          },
+          "pitfall": "A user-provided owner_id cannot establish identity. Take it from the verified server session. Keep database credentials on the server.",
+          "task": "Using the order table, retrieve just the latest five order IDs for a verified account. Assume larger IDs mean newer orders. Include the signed-out response.",
+          "hint": "Restrict rows by owner_id before sorting. Bind the user ID as the first parameter.",
+          "solution": "async function recent(db, session) {\n  if (!session?.userId) return {status: 401};\n  const r = await db.query(\n    \"SELECT id FROM orders WHERE owner_id = $1 ORDER BY id DESC LIMIT 5\",\n    [session.userId]\n  );\n  return {status: 200, orders: r.rows};\n}\n// With the original data, account 7 sees [{id: 91}].",
+          "quiz": {
+            "question": "An authenticated student requests a cashier-only report. The report is public knowledge. Which response expresses insufficient permission?",
+            "options": [
+              "200 OK",
+              "401 Unauthorized",
+              "403 Forbidden"
+            ],
+            "answer": 2,
+            "why": "The identity is known. A 403 explicitly refuses access. For a private receipt, the earlier example deliberately conceals existence with 404."
+          },
+          "interview": {
+            "q": "How would you test the privacy rule?",
+            "a": "I’d create two fictional accounts and one receipt for each. I’d test owner access, a different account, a signed-out request and a missing receipt. I’d check the response body as well as its status."
+          },
+          "resource": {
+            "title": "OWASP · Authorization guidance",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+          }
+        },
+        {
+          "title": "Sell the last plate only once",
+          "minutes": 35,
+          "skills": [
+            "PostgreSQL",
+            "Transactions",
+            "Concurrency",
+            "API design"
+          ],
+          "why": "Two people tap Buy at lunch. There is one dosa left. Both screens still show it in stock.",
+          "explain": [
+            "A race occurs when results depend on timing. If both requests read one plate before either writes the sale, both may decide to accept. Put the stock check and subtraction in one conditional database update.",
+            "A transaction groups changes so they succeed together or roll back together. BEGIN starts it. COMMIT keeps the result. ROLLBACK undoes it. With PostgreSQL’s default isolation, a competing update waits for a conflicting writer and checks the condition again after that writer commits.",
+            "Use the practice tables from the SQL lesson with dish 1 at stock 3. Run this as a single practice transaction. The WITH block names the row returned by the update. The insert uses that row’s price. The final rollback lets you repeat the exercise."
+          ],
+          "example": {
+            "code": "BEGIN;\nWITH claimed AS (\n  UPDATE dishes SET stock = stock - 2\n  WHERE id = 1 AND stock >= 2\n  RETURNING id, price\n)\nINSERT INTO orders (id, owner_id, dish_id, qty, unit_price)\nSELECT 92, 7, id, 2, price FROM claimed\nRETURNING id, qty * unit_price AS paid;\n\nSELECT stock FROM dishes WHERE id = 1;\nROLLBACK;\nSELECT stock FROM dishes WHERE id = 1;",
+            "output": "Receipt 92, paid 36\nStock during transaction 1\nStock after rollback 3",
+            "note": "If no stock was claimed, the insert receives zero rows. An application must check that a receipt came back before showing success."
+          },
+          "pitfall": "Keep all transaction statements on the same database connection. For a real checkout, generate unique IDs and bind validated quantities instead of hardcoding them.",
+          "task": "At the original stock of 3, request 4 idlis by changing all quantity references. Predict the inserted receipt and remaining stock before rollback.",
+          "hint": "Change the subtraction, the comparison and the selected quantity together.",
+          "solution": "UPDATE dishes SET stock = stock - 4\nWHERE id = 1 AND stock >= 4\nRETURNING id, price\n\nUse SELECT 92, 7, id, 4, price FROM claimed.\nNo row qualifies. No receipt is created. Stock stays at 3.",
+          "quiz": {
+            "question": "Stock starts at 5. Two requests each want 3. Both use this conditional update and commit successful orders. What remains?",
+            "options": [
+              "2, with one accepted order",
+              "0, with two accepted orders",
+              "5, with no accepted orders"
+            ],
+            "answer": 0,
+            "why": "The first successful change leaves two plates. The other request now fails the minimum-stock check."
+          },
+          "interview": {
+            "q": "What if a user retries after a network timeout?",
+            "a": "I’d assign a key to each checkout attempt and enforce uniqueness per account in the database. A retry with the same key and same order can return the original receipt without selling another plate."
+          },
+          "resource": {
+            "title": "PostgreSQL · Transactions",
+            "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Test, review and release",
+      "lessons": [
+        {
+          "title": "Turn mistakes into repeatable tests",
+          "minutes": 25,
+          "skills": [
+            "Testing",
+            "Node.js",
+            "Unit tests",
+            "Integration tests"
+          ],
+          "why": "A website looked fine all week. One student entered zero and got a free receipt. How do you make sure the same mistake stays fixed?",
+          "explain": [
+            "A test is an executable claim about behaviour. A unit test checks a small piece in isolation. An integration test checks how pieces such as the API and database work together. An end-to-end test takes a browser through a real user flow.",
+            "Start with the boundary between permitted and rejected quantities. For the range one through five, try zero, one, five and six. Also try a fraction and a string. A test is most useful when its name tells you what changed.",
+            "Save this file as quote.test.mjs. With a recent Node.js LTS, run node --test quote.test.mjs. The built-in runner finds each test. assert.equal compares the actual result against the expected value. Change the upper check to qty >= 5 and rerun."
+          ],
+          "example": {
+            "code": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\nfunction quote(qty) {\n  if (!Number.isInteger(qty) || qty < 1 || qty > 5) {\n    return null;\n  }\n  return qty * 15;\n}\n\ntest(\"accepts both endpoints\", () => {\n  assert.equal(quote(1), 15);\n  assert.equal(quote(5), 75);\n});\n\ntest(\"rejects quantities outside the range\", () => {\n  for (const qty of [0, 6, 2.5, \"2\"]) {\n    assert.equal(quote(qty), null);\n  }\n});",
+            "output": "Original code passes 2 tests.\nChanging > to >= fails the first test at quantity 5.",
+            "note": "The changed comparison rejects the largest legal order. A test containing only quantity 3 would have missed that change."
+          },
+          "pitfall": "Tests that copy the production formula can copy its mistakes. Use an independently worked expectation, such as a manually checked receipt.",
+          "task": "Restore the original condition. Add a test for three idlis and one for a missing quantity. Predict the test count.",
+          "hint": "Calling a JavaScript function without an argument gives that parameter the value undefined.",
+          "solution": "test(\"prices three idlis\", () => {\n  assert.equal(quote(3), 45);\n});\ntest(\"requires a quantity\", () => {\n  assert.equal(quote(), null);\n});\n// Four tests now pass.",
+          "quiz": {
+            "question": "Which test would catch a checkout that writes a receipt but forgets to reduce stock?",
+            "options": [
+              "A unit test of quote",
+              "A test that submits an order and checks both database rows",
+              "A screenshot of the home page"
+            ],
+            "answer": 1,
+            "why": "The failure is in how the API coordinates two database changes. Exercise that complete interaction in an isolated test database."
+          },
+          "interview": {
+            "q": "How do you add a regression test?",
+            "a": "I reproduce the reported issue with the smallest failing example, fix the code and run the full suite. I keep the example as a permanent test."
+          },
+          "resource": {
+            "title": "Node.js · Built-in test runner",
+            "url": "https://nodejs.org/api/test.html"
+          }
+        },
+        {
+          "title": "Test with a keyboard and slow Wi-Fi",
+          "minutes": 25,
+          "skills": [
+            "Accessibility",
+            "Performance",
+            "HTML",
+            "Browser DevTools"
+          ],
+          "why": "A student with a broken mouse can read the menu but cannot place an order. Another student sees a blank screen on a bus.",
+          "explain": [
+            "A keyboard user needs a visible focus indicator and a logical path through the controls. Open the practice page, leave the mouse alone and press Tab to move forward and Shift+Tab to move back. Activate a button with Enter or Space.",
+            "Errors need a written explanation. Associate the explanation with the field using aria-describedby and set aria-invalid when the value is rejected. If the page updates without navigating, a live status area can announce the result.",
+            "Measure on a slower connection too. In browser developer tools, choose a throttled connection in Network and reload the local server page. Look at request sizes and timing. Large photos need sensible dimensions. Reserve their space to keep the controls from jumping."
+          ],
+          "example": {
+            "code": "<style>\n  :focus-visible {\n    outline: 3px solid #1640ad;\n    outline-offset: 3px;\n  }\n</style>\n<label for=\"plates\">Plates</label>\n<input id=\"plates\" type=\"number\" value=\"7\" min=\"1\" max=\"5\"\n       aria-invalid=\"true\" aria-describedby=\"reason\">\n<p id=\"reason\">Choose 1 to 5 plates. You entered 7.</p>\n<button type=\"button\">Check total</button>\n<p role=\"status\" id=\"result\"></p>",
+            "output": "Tab focuses Plates, then Check total. The error is visible beside the field and associated with it.",
+            "note": "This static example shows the failed state. In an interactive version, clear the error after correction and update the existing status element."
+          },
+          "pitfall": "A green border alone can leave users guessing. Write the result in words and keep keyboard focus visible.",
+          "task": "Add a click listener after the example. When the input is valid, remove the invalid state, clear the message and display the total for ₹15 per plate. Test with 4.",
+          "hint": "Use the existing IDs and valueAsNumber. A button supports keyboard activation through its click event.",
+          "solution": "<script>\nconst field = document.querySelector(\"#plates\");\nconst reason = document.querySelector(\"#reason\");\ndocument.querySelector(\"button\").addEventListener(\"click\", () => {\n  const valid = field.value !== \"\" && field.checkValidity();\n  field.setAttribute(\"aria-invalid\", String(!valid));\n  reason.textContent = valid ? \"\" : \"Choose 1 to 5 plates.\";\n  document.querySelector(\"#result\").textContent =\n    valid ? \"Total ₹\" + field.valueAsNumber * 15 : reason.textContent;\n});\n</script>\n4 gives Total ₹60.",
+          "quiz": {
+            "question": "An order button moves down as a photo loads above it. Which change directly helps?",
+            "options": [
+              "Use a brighter button",
+              "Delay the button click handler",
+              "Reserve the image’s width and height"
+            ],
+            "answer": 2,
+            "why": "Known dimensions let the browser allocate space before the picture arrives, keeping the order button in place."
+          },
+          "interview": {
+            "q": "How do you know a page is accessible?",
+            "a": "I combine keyboard testing, zoom, text contrast checks and screen reader testing with automated checks. I include errors and loading states. A single passing scan cannot establish full accessibility."
+          },
+          "resource": {
+            "title": "W3C WAI · Accessibility checks",
+            "url": "https://www.w3.org/WAI/test-evaluate/easy-checks/"
+          }
+        },
+        {
+          "title": "Share a change with Git",
+          "minutes": 25,
+          "skills": [
+            "Git",
+            "GitHub",
+            "Code review",
+            "Continuous integration"
+          ],
+          "why": "Your classmate changes the design while you fix order totals. How can you review both changes without exchanging files called final_final2?",
+          "explain": [
+            "Git stores snapshots called commits. The working directory holds your current files. The staging area holds what the next commit will contain. A branch is a movable name for a line of work. You can compare a small change with the original branch before merging.",
+            "Install Git and make a new practice directory. Copy quote.test.mjs into it. Run the first group below there. Set a local Git name and email first if prompted. A local commit stays on your machine until you choose to publish it.",
+            "After creating the new branch, add the missing-quantity test from the testing lesson if absent. If it already exists, add a test for a negative quantity. Run the tests and inspect what changed. The last group integrates the change into main."
+          ],
+          "example": {
+            "code": "git init -b main\ngit add quote.test.mjs\ngit commit -m \"Test valid quantities\"\ngit switch -c test/quantity\n\n# Edit and save the test file now.\nnode --test quote.test.mjs\ngit diff\ngit add quote.test.mjs\ngit diff --staged\ngit commit -m \"Cover another invalid quantity\"\ngit log --oneline main..HEAD\n\ngit switch main\ngit merge --ff-only test/quantity\ngit status --short",
+            "output": "Before merging, the log shows one new commit.\nAfter merging, status is empty if only the test file exists and it was committed.",
+            "note": "A fast-forward moves main to the branch’s latest commit when the histories allow it. On a team, open a review request and run automatic checks before merging."
+          },
+          "pitfall": "Keep private environment files and real student records out of Git. Inspect staged changes before each commit. Remove and rotate any exposed secret immediately.",
+          "task": "You have staged index.html and style.css. Only style.css belongs in the current commit. Keep both edited files on disk and inspect the staged list.",
+          "hint": "Unstage one path. Use the staged diff with the name-only flag.",
+          "solution": "git restore --staged index.html\ngit diff --staged --name-only\nExpected output is style.css.\nThe change to index.html stays in the working directory.",
+          "quiz": {
+            "question": "git diff shows nothing immediately after adding a changed file. Where do you inspect the staged lines?",
+            "options": [
+              "git diff --staged",
+              "git branch",
+              "git log -1"
+            ],
+            "answer": 0,
+            "why": "A plain diff compares working files with the staging area. The staged diff compares that area with the current commit."
+          },
+          "interview": {
+            "q": "What should a pull request explain?",
+            "a": "I describe the user problem, my change, how to reproduce the old behaviour and how I verified the fix. Continuous integration runs the checks again in a clean environment."
+          },
+          "resource": {
+            "title": "Pro Git · Branching and merging",
+            "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+          }
+        },
+        {
+          "title": "Rehearse a safe release",
+          "minutes": 30,
+          "skills": [
+            "Next.js",
+            "Deployment",
+            "Environment variables",
+            "Monitoring"
+          ],
+          "why": "It works during your demo, then breaks at lunch. How can you tell whether the problem is the build, the server or a dependency?",
+          "explain": [
+            "A development server favours fast edits. A production build prepares the application for users. Rehearse the production version locally for free. Stop the development server and work in the canteen Next.js directory from the React lesson.",
+            "Configuration belongs to the environment. Keep database credentials on the server. In Next.js, variables with the NEXT_PUBLIC_ prefix can be embedded in browser code. A public menu title may be fine there. Private credentials should stay out.",
+            "Create app/api/health/route.ts, under src if your app uses src. The exported GET function handles that path. Run the terminal commands below. In a separate terminal issue the final request. A health route tells you the process responds. A separate check can test database readiness."
+          ],
+          "example": {
+            "code": "// app/api/health/route.ts\nexport async function GET() {\n  return Response.json({ status: \"up\" });\n}\n\n# Terminal in the project directory\nnpm run build\nnpm run start\n\n# Second terminal, or open this URL in the browser\ncurl -i http://localhost:3000/api/health",
+            "output": "HTTP status 200\n{\"status\":\"up\"}",
+            "note": "Now visit /menu, add a dish and reset it. This quick check catches failures beyond the health endpoint. The whole rehearsal runs locally."
+          },
+          "pitfall": "A green health check can coexist with a broken checkout. Monitor order error rates and response times. Record a request ID and error category while keeping student details out of logs.",
+          "task": "A new version passes /api/health but every practice checkout fails with HTTP 500. Outline your first three actions. Assume the previous build works with the current database.",
+          "hint": "Think about limiting harm, collecting diagnostic evidence and checking recovery.",
+          "solution": "1. Pause the release and keep a failing request ID and time.\n2. Restore the previous compatible build. Check logs and configuration changes.\n3. Run one fictional checkout and verify one stock change and one receipt. Confirm that errors fall.",
+          "quiz": {
+            "question": "Which check most directly tells you whether an order can be saved?",
+            "options": [
+              "The homepage has a title",
+              "A controlled test order writes the expected receipt and stock change",
+              "The process reports up"
+            ],
+            "answer": 1,
+            "why": "Only the test order exercises the complete write path. Use isolated demo data to keep real orders untouched."
+          },
+          "interview": {
+            "q": "What would you need before deploying for actual students?",
+            "a": "I’d arrange HTTPS, server-only configuration, backups and a tested restore procedure. I’d verify permissions with two accounts, watch latency and errors, and prepare a compatible rollback."
+          },
+          "resource": {
+            "title": "Next.js · Production checklist",
+            "url": "https://nextjs.org/docs/app/guides/production-checklist"
+          }
+        }
+      ]
+    }
+  ],
+  "project": {
+    "title": "Campus Canteen · The last dosa",
+    "brief": "Build a preorder app for the lunchtime rush. Two students want the last dosa. Only one can get a receipt, and neither may see the other’s order history. Begin with the working offline preview. Make the final version run locally with fictional accounts, Next.js and PostgreSQL. No real payments or hosting required.",
+    "steps": [
+      "Download canteen.html and open it in a browser. Try two idlis and a sold-out dish. Sketch a three-screen flow for the menu, confirmation and my orders. Note where loading, empty and error messages belong.",
+      "Move the preview into a Next.js project. Create responsive dish cards, a quantity control and a live price. Verify keyboard use at phone and desktop widths. Commit the first working screen with Git.",
+      "Use the SQL tables in the database lesson. For new orders, replace the manual order key with id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY. Seed the three dishes from the starter. Use a local database connection and a server-only environment variable. Install pg and its TypeScript definitions for the server.",
+      "Implement GET /api/menu and POST /api/orders with route handlers. Keep the project to one dish per order. Validate integer quantities 1–5. Use two fictional test sessions from a maintained authentication library. Read owner IDs only from trusted sessions. Recalculate every price from the database.",
+      "Use a conditional stock update and receipt insert in one transaction. Add a unique request key per account to prevent duplicate checkouts. Return a clear sold-out message when nothing is claimed. Add GET /api/orders scoped to the signed-in student.",
+      "Capture evidence for a valid order, two simultaneous requests for one plate, a retry, a missing session and a different user. Run tests and the production build locally. Write a README with setup, an architecture sketch, one bug you fixed, test results and a short demo recording using fictional data."
+    ],
+    "rubric": [
+      "A user can place a valid order by keyboard at 360px width and hear or read the confirmation.",
+      "Changing the displayed price cannot change the receipt. Quantities 0, 6 and 1.5 are rejected by the API.",
+      "Two different requests for the last dosa yield exactly one receipt and zero remaining stock. A repeated successful request never charges stock twice.",
+      "Account B cannot read account A’s receipts. A signed-out request cannot create an order. Logs and Git contain no secrets or real student data.",
+      "Another developer can follow the README, run automated tests and reproduce the last-plate scenario locally."
+    ],
+    "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Campus Canteen · Practice</title>\n  <style>\n    * { box-sizing: border-box; }\n    body { font: 1.1rem/1.6 system-ui; color: #153d37; margin: 2rem auto; max-width: 36rem; padding: 1rem; }\n    form { display: grid; gap: .75rem; }\n    select, input, button { width: 100%; padding: .65rem; font: inherit; }\n    button { background: #155746; color: #fff; border: 0; border-radius: .4rem; }\n    :focus-visible { outline: 3px solid #1640ad; outline-offset: 3px; }\n    output { min-height: 3rem; font-weight: bold; }\n  </style>\n</head>\n<body>\n  <main>\n    <h1>Campus Canteen</h1>\n    <p>Practice menu. Preview only. No orders or payments are sent.</p>\n    <form>\n      <label for=\"dish\">Dish</label>\n      <select id=\"dish\" required></select>\n      <label for=\"qty\">Plates (1–5)</label>\n      <input type=\"number\" required min=\"1\" max=\"5\" id=\"qty\" value=\"1\">\n      <button>Preview</button>\n      <output aria-live=\"polite\" id=\"result\"></output>\n    </form>\n  </main>\n  <script>\n    // Fictional seed data. Use these IDs in the database too.\n    const dishes = [\n      {id: 1, name: \"Idli\", price: 15, stock: 5},\n      {id: 2, name: \"Dosa\", price: 40, stock: 1},\n      {id: 3, name: \"Poha\", price: 25, stock: 0}\n    ];\n    const form = document.querySelector(\"form\");\n    const select = document.querySelector(\"#dish\");\n    const qty = document.querySelector(\"#qty\");\n    const result = document.querySelector(\"#result\");\n    for (const d of dishes) {\n      select.add(new Option(d.name + \" · ₹\" + d.price, String(d.id)));\n    }\n    form.addEventListener(\"input\", () => { result.textContent = \"\"; });\n    form.addEventListener(\"submit\", event => {\n      event.preventDefault();\n      const dish = dishes.find(d => d.id === Number(select.value));\n      const n = qty.valueAsNumber;\n      if (!dish || !Number.isInteger(n) || n < 1 || n > 5) {\n        result.textContent = \"Check the dish and quantity.\";\n      } else if (n > dish.stock) {\n        result.textContent = dish.stock ? \"Only \" + dish.stock + \" left.\" : \"Sold out.\";\n      } else {\n        result.textContent = \"Preview total ₹\" + n * dish.price;\n      }\n    });\n    // TODO 1. Move this preview into a React component and load the public menu.\n    // TODO 2. Create a separate, explicit confirmation step.\n    // TODO 3. Submit only the dish ID, quantity and unique request key.\n    // TODO 4. Verify the server's receipt and reload the remaining stock.\n  </script>\n</body>\n</html>\n",
+    "filename": "canteen.html"
+  }
+}
