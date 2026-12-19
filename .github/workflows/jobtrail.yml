@@ -1,0 +1,101 @@
+name: JobTrail Daily
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/jobtrail.yml']
+permissions:
+  contents: write
+concurrency: jobtrail-daily
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screen employer feeds and refresh JobTrail
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, datetime as dt, html, json, os, pathlib, re, urllib.request as http
+          from urllib.parse import urlsplit
+          groups = [
+            ('https://boards-api.greenhouse.io/v1/boards/{}/jobs?content=true','enterpret razorpaysoftwareprivatelimited instawork postman stripe cloudflare twilio databricks reddit coursera newrelic gitlab coinbase rubrik grafanalabs canonical elastic mongodb deliveroo phonepe meesho chargebee groww freshworks'),
+            ('https://api.lever.co/v0/postings/{}?mode=json','portcast drivetrain Onehouse highlevel browserstack sprinto hackerone plumhq postman quizizz fampay swiggy smallcase toplyne clevertap dunzo'),
+            ('https://api.ashbyhq.com/posting-api/job-board/{}?includeCompensation=true','sarvam bolna ema Meraki-Labs altimate aistudio deel remote notion linear posthog elevenlabs supabase replit cursor vercel perplexity openai zapier browserbase lovable')]
+          sources=[(n,u.format(n)) for u,names in groups for n in names.split()]
+          def clean(v):
+              return ' '.join(re.sub('<[^>]*>', ' ', html.unescape(str(v or ''))).split())
+          def match(p,s): return re.search(p,s,re.I)
+          def screen(j,name):
+              t=clean(j.get('text') or j.get('title'))
+              if j.get('isListed') is False or not match(r'data (analy|scien)|analytics intern|software|full[ -]?stack|python developer|web developer|\bsde\b',t): return
+              if match(r'\b(senior|sr|lead|staff|manager|principal|ii|iii|iv|architect|sales|marketing|trainer|ambassador)\b',t): return
+              c=j.get('categories') or {}
+              if not match(r'\b(intern(ship)?|fresher|entry.level|junior|trainee|apprentice|new grad|associate|sde i)\b',t+' '+str(c.get('commitment') or j.get('employmentType'))): return
+              loc=c.get('location') or j.get('location') or ''
+              loc=clean(loc.get('name') if isinstance(loc,dict) else loc)
+              if not match(r'\b(india|hyderabad|worldwide)\b',loc): return
+              link=j.get('absolute_url') or j.get('hostedUrl') or j.get('jobUrl') or ''
+              if not re.fullmatch(r'https://[a-zA-Z0-9.-]+/[^\s<>\[\]()]+',link): return
+              text=clean(' '.join(str(j.get(k) or '') for k in ['content','descriptionPlain','descriptionHtml','additionalPlain'])+' '+' '.join(str(x.get('content')) for x in j.get('lists') or []))
+              if not match(r'undergrad|currently (enrolled|pursuing)|third.year|3rd.year|pre.final.year|pursuing (a |an )?(degree|bachelor|b\.?tech)|students? (are )?(eligible|welcome|can apply)',text): return
+              if match(r'final.year (students )?only|graduates only|\b([2-9]|\d\d)\+? years (of )?(work |professional )?experience|unpaid|no (fixed )?stipend|commission.only|performance.based (stipend|pay)|registration fee|application fee|security deposit|paid training|pay to|purchase (a )?course|campus ambassador|promote (our|the)|share on linkedin|whatsapp group|telegram group|applications closed',t+' '+text): return
+              pay=match(r'(stipend|salary|base pay|compensation)[^.!?]{0,35}(₹|INR|USD|\$|Rs\.?)\s*[1-9][\d,.]*[^.!?]{0,35}|(₹|INR|USD|\$|Rs\.?)\s*[1-9][\d,.]*[^.!?]{0,22}(stipend|per month|/month|per annum)|\bpaid internship\b',text)
+              if not pay or match('up to|performance|variable|conditional',pay[0]): return
+              remote=j.get('isRemote') or match(r'\bremote\b',loc+' '+str(j.get('workplaceType'))+' '+t) or match('fully remote|100% remote',text)
+              proof=match(r'(all (the )?(interviews|rounds|stages|interview rounds)|(hiring|interview|recruitment|selection) process) (is |are |will be |conducted |held |entirely |fully |100% )*(online|virtual|remote)|(?:fully|100%|entirely) (online|virtual|remote) (hiring|interview|recruitment|selection) process',text)
+              if remote:
+                  if not proof or match('hybrid|mandatory travel|in.person interview|remote (on|by) request|remote (only )?for special|on.site interview',text+' '+loc): return
+              elif not match('hyderabad',loc): return
+              skills=[k for k in 'Python Pandas NumPy Excel Matplotlib SQL EDA GitHub Copilot Cursor Codex AI-assisted'.split() if k.lower() in text.lower()]
+              if not skills: return
+              score=10*min(5,len(skills))+(30 if remote else 10)+(5 if match('data scien',t) else 20)
+              return dict(company=name,title=t,location=loc,url=link,pay=pay[0],hiring=proof[0] if remote else 'Hyderabad • confirm attendance',skills=', '.join(skills),score=score,remote=bool(remote))
+          sample=dict(title='Data Analyst Intern',location='India Remote',jobUrl='https://example.org/test',descriptionPlain='Undergraduate students. Python. Stipend INR 15000 per month. All rounds are online.')
+          assert screen(sample,'test') and not screen(dict(sample,location='Remote US'),'test')
+          for s in ['Registration fee. All rounds are online.', 'Interviews on site.', 'All rounds are not online.']:
+              assert not screen(dict(sample,descriptionPlain='Undergraduate. Python. Paid internship. '+s),'test')
+          def read(pair):
+              name,url=pair
+              try:
+                  with http.urlopen(url,timeout=15) as r: data=json.loads(r.read(32000000))
+                  jobs=data if isinstance(data,list) else data['jobs']
+                  return name,len(jobs),list(filter(None,(screen(j,name) for j in jobs)))
+              except Exception as e: return name,-1,[]
+          with cf.ThreadPoolExecutor(6) as pool: rows=list(pool.map(read,sources))
+          failed=[n for n,c,_ in rows if c<0]
+          total=sum(max(0,c) for _,c,_ in rows)
+          status=f'{len(rows)-len(failed)}/{len(rows)} feeds responded · {total} listings scanned'
+          print(status,flush=True)
+          if not total: raise RuntimeError('No data. Previous report retained.')
+          day=dt.datetime.now(dt.timezone(dt.timedelta(hours=5,minutes=30))).strftime('%d %b %Y • %H:%M IST')
+          selected=[]
+          seen=set()
+          for j in sorted([j for _,_,jobs in rows for j in jobs],key=lambda x:-x['score']):
+              key=(j['company'],j['title'].casefold())
+              if key in seen or (not j['remote'] and any(not x['remote'] for x in selected)): continue
+              seen.add(key)
+              selected.append(j)
+              if len(selected)==5: break
+          report=['# JobTrail Daily',day+'  ',status,'','Automated screening • confirm eligibility, pay and interview details before applying. Never pay a fee.','']
+          for j in selected:
+              safe=lambda v: re.sub(r'[^\w .,₹$•:/+–-]','',str(v))[:160]
+              report.extend(['## '+safe(j['company']+' · '+j['title']),safe(j['location'])+'  ',safe(j['pay'])+'  ',safe(j['hiring'])+'  ','Matched skills • '+safe(j['skills'])+'  ','[Employer listing]('+j['url']+')',''])
+          if not selected: report.append('No listings met all filters in the responding feeds.')
+          report.extend(['','### Unavailable feeds',', '.join(failed) or 'None'])
+          out='\n'.join(report)+'\n'
+          pathlib.Path('DAILY.md').write_text(out)
+          pathlib.Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(out)
+          pathlib.Path('public').mkdir(exist_ok=True)
+          pathlib.Path('public/jobtrail-daily.json').write_text(json.dumps(dict(checked=day,status=status,matches=selected),ensure_ascii=False))
+          PY
+      - name: Save the current shortlist
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add DAILY.md public/jobtrail-daily.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update JobTrail daily shortlist'
+          git push origin HEAD:main
