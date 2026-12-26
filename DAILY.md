@@ -1,6 +1,6 @@
 # JobTrail Daily
-25 Dec 2026 • 14:50 IST  
-22/61 feeds responded · 4503 listings scanned
+26 Dec 2026 • 14:24 IST  
+22/61 feeds responded · 4498 listings scanned
 
 Automated screening • confirm eligibility, pay and interview details before applying. Never pay a fee.
 
